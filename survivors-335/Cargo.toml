@@ -1,0 +1,18 @@
+[workspace]
+members = ["crates/assets", "crates/probe", "crates/render"]
+resolver = "2"
+
+[workspace.package]
+edition = "2021"
+license = "MIT OR Apache-2.0"
+
+[workspace.dependencies]
+anyhow = "1"
+wow-mpq = "0.7"
+wow_dbc = { version = "0.3", features = ["wrath"] }
+wow-adt = "0.7"
+wow-blp = "0.7"
+wow-m2 = { path = "vendor/wow-m2" }
+bevy = { version = "0.18.1", default-features = false, features = [
+    "default_app", "default_platform", "3d_bevy_render",
+] }
