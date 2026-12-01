@@ -5,9 +5,12 @@
 -- Spec: 15-ui-client.md
 -- ==================================================
 
-local HungerFrame = CreateFrame("Frame", "MortalUIHunger", UIParent)
+local HungerFrame = CreateFrame("Frame", "MortalUIHungerFrame", UIParent)
 HungerFrame:SetSize(200, 20)
-HungerFrame:SetPoint("BOTTOM", PlayerFrame, "TOP", 0, 10)
+-- Below the player frame: anchoring above it lands off-screen in a windowed
+-- client (the bar disappears under the window edge).
+HungerFrame:SetPoint("TOPLEFT", PlayerFrame, "BOTTOMLEFT", 0, -8)
+HungerFrame:SetClampedToScreen(true)
 HungerFrame:SetBackdrop({
     bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
     edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
@@ -34,6 +37,7 @@ HungerText:SetText("Hunger: 100%")
 -- Update hunger (called from server)
 local function UpdateHunger(hungerValue)
     hungerValue = hungerValue or 100
+    HungerFrame:Show()
     HungerBar:SetValue(hungerValue)
     
     local color = { r = 0, g = 1, b = 0 } -- Green
@@ -61,6 +65,7 @@ end
 
 -- Export
 MortalUIHunger = {
+    frame = HungerFrame,
     UpdateHunger = UpdateHunger
 }
 

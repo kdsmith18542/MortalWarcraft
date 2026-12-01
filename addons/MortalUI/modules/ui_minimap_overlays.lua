@@ -7,23 +7,26 @@
 
 local MinimapOverlaysFrame = CreateFrame("Frame", "MortalUIMinimapOverlays", Minimap)
 MinimapOverlaysFrame:SetAllPoints(Minimap)
-MinimapOverlaysFrame:SetFrameStrata("BACKGROUND")
-MinimapOverlaysFrame:SetFrameLevel(Minimap:GetFrameLevel() + 1)
+-- Must sit above the minimap art; BACKGROUND puts the ring behind it.
+MinimapOverlaysFrame:SetFrameStrata("HIGH")
+MinimapOverlaysFrame:SetFrameLevel(Minimap:GetFrameLevel() + 10)
 MinimapOverlaysFrame:EnableMouse(false)
 
 -- Risk tint on the vanilla minimap ring, so the overlay stays circular.
+-- Uses a centered ring asset: UI-Minimap-Border is an atlas, so tinting it
+-- draws a shifted quadrant over the minimap.
 local zoneRing = MinimapOverlaysFrame:CreateTexture(nil, "OVERLAY")
-zoneRing:SetTexture("Interface\\Minimap\\UI-Minimap-Border")
-zoneRing:SetTexCoord(0.25, 1.0, 0.125, 0.875)
-zoneRing:SetPoint("CENTER", MinimapBackdrop, "CENTER", 0, 0)
-zoneRing:SetSize(192, 192)
+zoneRing:SetTexture("Interface\\AddOns\\MortalUI\\Textures\\RiskRing")
+zoneRing:SetTexCoord(0, 1, 0, 1)
+zoneRing:SetPoint("CENTER", Minimap, "CENTER", 0, 0)
+zoneRing:SetSize(Minimap:GetWidth() + 16, Minimap:GetHeight() + 16)
 zoneRing:Hide()
 MinimapOverlaysFrame.zoneRing = zoneRing
 
 -- Warning icon for Red zones
 local warningIcon = MinimapOverlaysFrame:CreateTexture(nil, "OVERLAY")
 warningIcon:SetSize(32, 32)
-warningIcon:SetPoint("TOP", MinimapOverlaysFrame, "TOP", 0, -5)
+warningIcon:SetPoint("TOPLEFT", Minimap, "TOPLEFT", 22, -22)
 warningIcon:SetTexture("Interface\\Icons\\INV_Misc_Bone_01")
 warningIcon:Hide()
 MinimapOverlaysFrame.warningIcon = warningIcon

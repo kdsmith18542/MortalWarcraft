@@ -5,7 +5,7 @@
 -- Spec: 15-ui-client.md
 -- ==================================================
 
-local EncumbranceFrame = CreateFrame("Frame", "MortalUIEncumbrance", UIParent)
+local EncumbranceFrame = CreateFrame("Frame", "MortalUIEncumbranceFrame", UIParent)
 EncumbranceFrame:SetSize(150, 30)
 EncumbranceFrame:SetPoint("BOTTOMRIGHT", MainMenuBarBackpackButton, "TOPRIGHT", 0, 6)
 EncumbranceFrame:Hide()
@@ -61,6 +61,7 @@ end
 
 -- Export (frame stays hidden until the first server packet arrives)
 MortalUIEncumbrance = {
+    frame = EncumbranceFrame,
     UpdateEncumbrance = UpdateEncumbrance
 }
 

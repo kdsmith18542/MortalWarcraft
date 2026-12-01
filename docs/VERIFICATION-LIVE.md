@@ -82,6 +82,20 @@ Expected for Haldanyr: STR 5, AGI 3, STA 7, INT 5, SPI 2.
 | [x] Encumbrance aura | weight 100/115 → "Encumbered: Medium" 90031 (−15% speed); tier tracks weight/max | Chat + Weight UI |
 | [x] Crime aura | seeded 45s criminal flag → "Criminal" 90040 applied on login; expiry prints "Criminal flag removed.", deletes the DB row and drops 90040 | Chat + DB |
 
+## 2c. HUD overlays and map layers (verified 2026-11-30, local realm)
+
+| Check | Result |
+|---|---|
+| Hunger bar | PASS — bar now sits below `PlayerFrame` (above it was off-screen in a windowed client); updates with the HUNGER packet and turns yellow/red by tier |
+| Weight display | PASS — `Weight: 100/125` above the backpack; red backdrop when overloaded |
+| Mortal character tab | PASS — tab 5 "Mortal" opens Mortal Skills & Stats with live level/attributes/hunger/weight/temperature/notoriety |
+| Mastery window | PASS — `N` opens Mortal Mastery (Earned 2 / Available 1) |
+| Minimap risk ring | PASS — yellow ring in Badlands (risk 1), hidden in Azuremyst (risk 0); centered ring asset, not the border atlas |
+| Zone signage | PASS — "MID-RISK ZONE / Entering: Badlands" with loot rules; zone name resolved from the numeric server field |
+| Risk banner | PASS — shows once per transition and is suppressed when the detailed signage is present (no more 2s re-show/toast spam) |
+| Crime/status panel | PASS for data path; only appears while notoriety/flag/bounty > 0 |
+| World-map POI / risk layer | **NOT IMPLEMENTED** — no Mortal pins or risk tint on the world map (see §9) |
+
 ## 3. Mastery
 
 | Check | Expected | Where |
@@ -167,16 +181,27 @@ Expected for Haldanyr: STR 5, AGI 3, STA 7, INT 5, SPI 2.
 - Lumberjacking/Carpentry gain sources (need custom trees/recipes); armor encumbrance-penalty reduction and real weight (item weight is not loaded in this core); temperature/influence/stronghold
 - Interrupt 32747 reskin is staged, not published: "Mortal Interrupt", the 3s-lockout
   description, 30 yd range and 10s cooldown are in `dist/Spell.dbc` plus
-  `SPELL_OVERRIDES_MORTAL.csv`, and in the staged `patch-M-1.1.0.MPQ` + MortalUI 1.2.0.
+  `SPELL_OVERRIDES_MORTAL.csv`, and in the staged `patch-M-1.1.0.MPQ` + MortalUI 1.2.1.
   The live server's `Spell.dbc` and the published patch-M-1.0.4 are still stock
   ("Interrupt", 100 yd, no cooldown), so ship the server DBC and client MPQ together.
   The local server DBC now carries the reskin, so §2b can be exercised locally.
 - Level-up broadcast fix (proper `PSendSysMessage` args), the survival aura wiring and
-  MortalUI 1.2.0 are local/staged only; the live worldserver still runs the previous build.
+  MortalUI 1.2.1 are local/staged only; the live worldserver still runs the previous build.
   Verified locally: "Haldanyr level up you to (2)".
 - Custom 900xx spells are wired for hunger (90020–90025), encumbrance (90030–90034)
   and crime (90040) as of 2026-11-30. Brace 90010, Rift 900100 and tracking
   90050–90052 are defined but still unused (Brace is deprecated by the current kit)
+- World-map POI/risk layer is not implemented: `mortal_map_pois` is seeded
+  (`sql/86_navigation_pois.sql`) but no server code reads it, no `MAP_PINS` packet is
+  ever sent, and `ui_map_pins.lua` expects a `HandyNotes.plugins[type].db` the embedded
+  HandyNotes never creates. The minimap risk ring and zone signage are the only working
+  map layers. Do not mark world-map pins as a pass.
+- 14 legacy root files (`MortalUI_StatsOverlay.lua`, `MortalUI_MapPins.lua`, …) and
+  `MortalUI.xml` are **not loaded** — they need Ace3/AIO and retail APIs. Edit
+  `modules/*.lua` only; `embeds.xml` is the load list.
+- Nameplates, tooltip injector and faction standing are inert: no `NAMEPLATE`/`TOOLTIP`
+  packets are sent, and `ui_faction_standing.lua` needs AIO, which is not embedded.
+- The stats page Haste row always shows "-" (`GetHaste` does not exist in 3.3.5a).
 - Mortal attribute overflow normalization from gear
 - Mastery respec
 - Temperature / influence / stronghold systems

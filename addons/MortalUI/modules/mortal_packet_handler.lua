@@ -21,12 +21,17 @@ local PACKET_TYPES = {
     NOTIFICATION = "NOTIFICATION"
 }
 
--- Packet handlers
+-- Packet handlers (a packet type can have several listeners)
 local PacketHandlers = {}
 
 -- Register packet handler
 function MortalPacketHandler:RegisterHandler(packetType, handler)
-    PacketHandlers[packetType] = handler
+    local list = PacketHandlers[packetType]
+    if not list then
+        list = {}
+        PacketHandlers[packetType] = list
+    end
+    table.insert(list, handler)
 end
 
 -- Parse packet data
@@ -65,9 +70,11 @@ local function OnAddonMessage(event, prefix, message, channel, sender)
         return
     end
     
-    local handler = PacketHandlers[packetType]
-    if handler then
-        handler(data)
+    local handlers = PacketHandlers[packetType]
+    if handlers then
+        for _, handler in ipairs(handlers) do
+            handler(data)
+        end
     end
 end
 

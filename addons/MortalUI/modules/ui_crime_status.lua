@@ -29,6 +29,9 @@ local TimerText = CrimeStatusFrame:CreateFontString(nil, "OVERLAY", "GameFontNor
 TimerText:SetPoint("BOTTOM", CrimeStatusFrame, "BOTTOM", 0, 10)
 TimerText:SetText("")
 
+-- Created once: the server pushes CRIME_STATUS every 2s.
+local BountyText
+
 -- Store previous notoriety for change detection
 local previousNotoriety = 0
 
@@ -94,9 +97,14 @@ local function UpdateCrimeStatus(notoriety, criminalFlagTime, bounty)
     end
 
     if bounty and bounty > 0 then
-        local bountyText = CrimeStatusFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-        bountyText:SetPoint("BOTTOM", TimerText, "TOP", 0, 5)
-        bountyText:SetText(string.format("|cffFF0000Bounty: %dg|r", bounty / 10000))
+        if not BountyText then
+            BountyText = CrimeStatusFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+            BountyText:SetPoint("BOTTOM", TimerText, "TOP", 0, 5)
+        end
+        BountyText:SetText(string.format("|cffFF0000Bounty: %dg|r", bounty / 10000))
+        BountyText:Show()
+    elseif BountyText then
+        BountyText:Hide()
     end
 end
 

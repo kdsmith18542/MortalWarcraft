@@ -48,11 +48,11 @@ function ConfigEnforcer.EnforceSettings()
     ConfigEnforcer.EnforceTooltipAddon()
 
     -- Hunger/encumbrance display cannot be disabled
-    if MortalUIHunger then
-        MortalUIHunger:Show()
+    if MortalUIHungerFrame then
+        MortalUIHungerFrame:Show()
     end
-    if MortalUIEncumbrance then
-        MortalUIEncumbrance:Show()
+    if MortalUIEncumbranceFrame then
+        MortalUIEncumbranceFrame:Show()
     end
 end
 

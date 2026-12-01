@@ -24,8 +24,23 @@ BannerText:SetPoint("CENTER", RiskBannerFrame, "CENTER", 0, 0)
 BannerText:SetText("")
 
 -- Show risk zone banner
+local lastZoneType = nil
 local function ShowRiskBanner(zoneType, lootRules, crimeConsequences)
     if zoneType == "green" then
+        lastZoneType = "green"
+        RiskBannerFrame:Hide()
+        return
+    end
+
+    -- The server pushes ZONE_TYPE every 2s; only react to a transition.
+    if zoneType == lastZoneType then
+        return
+    end
+    lastZoneType = zoneType
+
+    -- The detailed zone-signage panel covers the same transition; showing
+    -- both stacks a 600x150 banner on top of it.
+    if MortalUIZoneSignage and MortalUIZoneSignage.ShowZoneSignage then
         RiskBannerFrame:Hide()
         return
     end
@@ -65,6 +80,8 @@ local ZoneChangeFrame = CreateFrame("Frame")
 ZoneChangeFrame:RegisterEvent("ZONE_CHANGED_NEW_AREA")
 ZoneChangeFrame:SetScript("OnEvent", function(self, event)
     if event == "ZONE_CHANGED_NEW_AREA" then
+        -- A new zone may have the same risk tier; allow the banner again.
+        lastZoneType = nil
         -- Request zone type from server
         if MortalPacketHandler then
             C_ChatInfo.SendAddonMessage("MORTAL_PACKET", "QUERY_ZONE_TYPE", "WHISPER", UnitName("player"))

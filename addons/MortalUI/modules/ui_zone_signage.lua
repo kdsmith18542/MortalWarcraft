@@ -14,7 +14,8 @@ ZoneSignageFrame:Hide()
 -- Background with colored border
 local bg = ZoneSignageFrame:CreateTexture(nil, "BACKGROUND")
 bg:SetAllPoints()
-bg:SetColorTexture(0, 0, 0, 0.85)
+-- Texture:SetColorTexture is 4.x; in 3.3.5a SetTexture takes the color.
+bg:SetTexture(0, 0, 0, 0.85)
 ZoneSignageFrame.bg = bg
 
 -- Border frame
@@ -57,17 +58,31 @@ warning:SetText("")
 ZoneSignageFrame.warning = warning
 
 -- Show zone signage
+local lastSignageKey = nil
 local function ShowZoneSignage(zoneType, zoneName, fromZoneType)
+    -- The server sends the numeric zone id in this field.
+    if zoneName and tonumber(zoneName) then
+        zoneName = GetRealZoneText()
+    end
+
     if zoneType == "green" then
+        lastSignageKey = nil
         ZoneSignageFrame:Hide()
         return
     end
+
+    -- The server pushes this every 2s; only show on a transition.
+    local key = zoneType .. ":" .. tostring(zoneName)
+    if key == lastSignageKey then
+        return
+    end
+    lastSignageKey = key
     
     local color, titleText, subtitleText, warningText
     
     if zoneType == "red" then
         color = "FF0000"  -- Red
-        titleText = "|cFF" .. color .. "⚠ FULL-LOOT ZONE ⚠|r"
+        titleText = "|cFF" .. color .. "FULL-LOOT ZONE|r"
         subtitleText = "|cFF" .. color .. "Entering: " .. (zoneName or "Red Zone") .. "|r"
         warningText = "|cFF" .. color .. "YOU ARE ENTERING A FULL-LOOT ZONE!\n\n" ..
                      "• All items drop on death\n" ..
@@ -77,7 +92,7 @@ local function ShowZoneSignage(zoneType, zoneName, fromZoneType)
         skullIcon:Show()
     elseif zoneType == "yellow" then
         color = "FFFF00"  -- Yellow
-        titleText = "|cFF" .. color .. "⚠ MID-RISK ZONE ⚠|r"
+        titleText = "|cFF" .. color .. "MID-RISK ZONE|r"
         subtitleText = "|cFF" .. color .. "Entering: " .. (zoneName or "Yellow Zone") .. "|r"
         warningText = "|cFF" .. color .. "MID-RISK ZONE\n\n" ..
                      "• Attacking innocents flags you as Criminal\n" ..
@@ -127,6 +142,7 @@ ZoneChangeFrame:SetScript("OnEvent", function(self, event, ...)
         local newZone = GetRealZoneText()
         if newZone and newZone ~= lastZone then
             lastZone = newZone
+            lastSignageKey = nil
             -- Request zone type from server
             if C_ChatInfo then
                 C_ChatInfo.SendAddonMessage("MORTAL_PACKET", "QUERY_ZONE_TYPE", "WHISPER", UnitName("player"))
