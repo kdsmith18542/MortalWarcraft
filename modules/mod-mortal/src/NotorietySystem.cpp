@@ -32,6 +32,16 @@ void NotorietySystem::Update(uint32 diff)
 }
 
 void NotorietySystem::OnLogin(Player* player) { LoadNotoriety(player); }
+
+void NotorietySystem::ExpireFlag(Player* player)
+{
+    auto it = s_notorietyData.find(player->GetGUID().GetCounter());
+    if (it == s_notorietyData.end() || !it->second.criminalUntil)
+        return;
+    if (it->second.criminalUntil <= uint32(time(nullptr)))
+        RemoveCriminalFlag(player);
+}
+
 void NotorietySystem::OnDeath(Player* player, Unit* killer)
 { if (killer && killer->IsPlayer() && killer->ToPlayer() != player) ModifyNotoriety(player, 5); }
 
@@ -50,7 +60,7 @@ void NotorietySystem::ModifyNotoriety(Player* player, int32 delta)
     newValue = std::clamp(newValue, 0, NOTORIETY_MAX);
     s_notorietyData[guid].notoriety = newValue;
     s_notorietyData[guid].lastUpdated = time(nullptr);
-    if (IsCriminal(player)) ApplyCriminalFlag(player, 300000);
+    if (IsCriminal(player)) ApplyCriminalFlag(player, 900000);
     SaveNotoriety(player);
 }
 

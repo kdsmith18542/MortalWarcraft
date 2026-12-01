@@ -14,6 +14,7 @@ public:
     static void Unload();
     static void Update(uint32 diff);
     static void OnLogin(Player* player);
+    static void ExpireFlag(Player* player);
     static void OnDeath(Player* player, Unit* killer);
     static void OnPlayerKill(Player* killer, Player* victim);
     static void OnReputationChange(Player* player, uint32 factionId, int32& standing, bool incremental);

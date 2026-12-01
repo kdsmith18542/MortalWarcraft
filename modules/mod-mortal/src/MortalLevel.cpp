@@ -100,5 +100,5 @@ uint32 MortalLevel::CalculateDerivedLevel(uint32 totalSkillPoints)
 void MortalLevel::SendLevelUpdate(Player* player)
 {
     uint32 level = GetDerivedLevel(player);
-    ChatHandler(player->GetSession()).SendSysMessage(player->GetSession()->GetAcoreString(LANG_YOURS_LEVEL_UP));
+    ChatHandler(player->GetSession()).PSendSysMessage(LANG_YOURS_LEVEL_UP, player->GetName(), level);
 }

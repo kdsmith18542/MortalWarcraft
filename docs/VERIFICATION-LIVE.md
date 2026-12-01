@@ -66,13 +66,21 @@ Expected for Haldanyr: STR 5, AGI 3, STA 7, INT 5, SPI 2.
 |---|---|---|
 | [ ] Spellbook | "Mortal Interrupt" (reskinned name/description) | Spellbook |
 | [ ] Spell tooltip | 30 yd, 10s cooldown, 3s lockout | Spellbook |
-| [ ] Client patch | `Data/patch-M.MPQ` installed (3.4 MB) | Client folder |
+| [ ] Client patch | `Data/patch-M.MPQ` installed (≈4.9 MB) | Client folder |
 | [x] Custom Spell.dbc rows | `GetSpellInfo(90010)` → "Brace"; `90020` → "Hunger: Peckish"; `900100` → "Rift Participant" (verified 2026-11-30 in the warmane client via patched patch-M.MPQ) | Chat `/run` |
 | [ ] Target casting + Shift-I | Cast stops, 3s lockout, 10s CD | Target cast bar |
 | [ ] Kit button | Same as Shift-I | Mortal Kit bar |
 | [ ] `/interrupt` | Works out of combat; secure button in combat | Chat |
 | [ ] `/kit` | Toggles the kit bar | Chat |
 | [ ] Brace | Gone from commands, UI and server | Chat/UI |
+
+**Survival auras (client-verified 2026-11-30 on the local realm):**
+
+| Check | Expected | Where |
+|---|---|---|
+| [x] Hunger aura | `.mw hunger 5` → `UnitAura` lists "Hunger: Emaciated" 90024; all stats drop (5/3/7/5/2 → 3/1/4/3/1); `.mw hunger 100` removes it | Chat `/run` |
+| [x] Encumbrance aura | weight 100/115 → "Encumbered: Medium" 90031 (−15% speed); tier tracks weight/max | Chat + Weight UI |
+| [x] Crime aura | seeded 45s criminal flag → "Criminal" 90040 applied on login; expiry prints "Criminal flag removed.", deletes the DB row and drops 90040 | Chat + DB |
 
 ## 3. Mastery
 
@@ -157,11 +165,18 @@ Expected for Haldanyr: STR 5, AGI 3, STA 7, INT 5, SPI 2.
 
 - Shrine +5/s bonus and resting 1.5x multiplier
 - Lumberjacking/Carpentry gain sources (need custom trees/recipes); armor encumbrance-penalty reduction and real weight (item weight is not loaded in this core); temperature/influence/stronghold
-- DBC reskin of Interrupt 32747 (name/icon/range/CD) via patch-M.MPQ
-- Custom Spell.dbc auras are now in both DBCs (verified 2026-11-30), but no module code casts
-  900xx yet — Hunger/Encumbrance still apply as stat math, so the aura spells exist but are unused
-- Level-up broadcast renders `{ } level up you to (0)` (empty class token + level 0) — format
-  args not substituted; seen 2026-11-30 on a fresh login
+- Interrupt 32747 reskin is staged, not published: "Mortal Interrupt", the 3s-lockout
+  description, 30 yd range and 10s cooldown are in `dist/Spell.dbc` plus
+  `SPELL_OVERRIDES_MORTAL.csv`, and in the staged `patch-M-1.1.0.MPQ` + MortalUI 1.2.0.
+  The live server's `Spell.dbc` and the published patch-M-1.0.4 are still stock
+  ("Interrupt", 100 yd, no cooldown), so ship the server DBC and client MPQ together.
+  The local server DBC now carries the reskin, so §2b can be exercised locally.
+- Level-up broadcast fix (proper `PSendSysMessage` args), the survival aura wiring and
+  MortalUI 1.2.0 are local/staged only; the live worldserver still runs the previous build.
+  Verified locally: "Haldanyr level up you to (2)".
+- Custom 900xx spells are wired for hunger (90020–90025), encumbrance (90030–90034)
+  and crime (90040) as of 2026-11-30. Brace 90010, Rift 900100 and tracking
+  90050–90052 are defined but still unused (Brace is deprecated by the current kit)
 - Mortal attribute overflow normalization from gear
 - Mastery respec
-- Hunger / encumbrance / temperature / influence / stronghold systems
+- Temperature / influence / stronghold systems

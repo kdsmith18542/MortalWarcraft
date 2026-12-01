@@ -5,6 +5,7 @@
 #include "MortalMastery.h"
 #include "MortalStats.h"
 #include "MortalSurvival.h"
+#include "MortalAuras.h"
 #include "MortalEncumbrance.h"
 #include "GameObject.h"
 #include "Item.h"
@@ -65,7 +66,11 @@ public:
             uiTick = 0;
             for (auto const& [accountId, session] : sWorldSessionMgr->GetAllSessions())
                 if (Player* player = session->GetPlayer())
+                {
+                    NotorietySystem::ExpireFlag(player);
+                    MortalAuras::Sync(player);
                     MortalHooks::SendUiSnapshot(player);
+                }
         }
     }
 };
@@ -89,6 +94,7 @@ public:
         // Talents are dead: Mortal uses mastery trees instead (press N).
         player->SetFreeTalentPoints(0);
         MortalStats::Apply(player);
+        MortalAuras::Sync(player);
         MortalHooks::SendUiSnapshot(player);
     }
 
@@ -137,6 +143,7 @@ public:
 
     void OnPlayerLogout(Player* player) override
     {
+        MortalAuras::RemoveAll(player);
         MortalHooks::OnPlayerLogout(player);
         MortalMastery::OnLogout(player);
         MortalStats::OnLogout(player);
@@ -348,6 +355,7 @@ void MortalHooks::Load()
     MortalSurvival::Load();
     MortalAttributes::Load();
     MortalMastery::Load();
+    MortalAuras::Load();
     ZoneRiskHandler::Load();
     RegionalBank::Load();
     CraftingSystem::Load();
@@ -366,6 +374,7 @@ void MortalHooks::Load()
 
 void MortalHooks::Unload()
 {
+    MortalAuras::Unload();
     MortalMastery::Unload();
     MortalSurvival::Unload();
 }
