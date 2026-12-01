@@ -67,6 +67,7 @@ Expected for Haldanyr: STR 5, AGI 3, STA 7, INT 5, SPI 2.
 | [ ] Spellbook | "Mortal Interrupt" (reskinned name/description) | Spellbook |
 | [ ] Spell tooltip | 30 yd, 10s cooldown, 3s lockout | Spellbook |
 | [ ] Client patch | `Data/patch-M.MPQ` installed (3.4 MB) | Client folder |
+| [x] Custom Spell.dbc rows | `GetSpellInfo(90010)` → "Brace"; `90020` → "Hunger: Peckish"; `900100` → "Rift Participant" (verified 2026-11-30 in the warmane client via patched patch-M.MPQ) | Chat `/run` |
 | [ ] Target casting + Shift-I | Cast stops, 3s lockout, 10s CD | Target cast bar |
 | [ ] Kit button | Same as Shift-I | Mortal Kit bar |
 | [ ] `/interrupt` | Works out of combat; secure button in combat | Chat |
@@ -157,6 +158,10 @@ Expected for Haldanyr: STR 5, AGI 3, STA 7, INT 5, SPI 2.
 - Shrine +5/s bonus and resting 1.5x multiplier
 - Lumberjacking/Carpentry gain sources (need custom trees/recipes); armor encumbrance-penalty reduction and real weight (item weight is not loaded in this core); temperature/influence/stronghold
 - DBC reskin of Interrupt 32747 (name/icon/range/CD) via patch-M.MPQ
+- Custom Spell.dbc auras are now in both DBCs (verified 2026-11-30), but no module code casts
+  900xx yet — Hunger/Encumbrance still apply as stat math, so the aura spells exist but are unused
+- Level-up broadcast renders `{ } level up you to (0)` (empty class token + level 0) — format
+  args not substituted; seen 2026-11-30 on a fresh login
 - Mortal attribute overflow normalization from gear
 - Mastery respec
 - Hunger / encumbrance / temperature / influence / stronghold systems
