@@ -1,14 +1,14 @@
 package api
 
 import (
-	"database/sql"
 	"mortal-atlas-api/internal/config"
 	"mortal-atlas-api/internal/api/handlers"
+	"mortal-atlas-api/internal/database"
 
 	"github.com/gin-gonic/gin"
 )
 
-func SetupRoutes(router *gin.Engine, db *sql.DB, cfg *config.Config) {
+func SetupRoutes(router *gin.Engine, db *database.RDB, cfg *config.Config) {
 	// Initialize handlers
 	h := handlers.New(db, cfg)
 

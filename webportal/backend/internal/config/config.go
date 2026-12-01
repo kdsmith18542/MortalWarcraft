@@ -24,6 +24,10 @@ type DatabaseConfig struct {
 	User     string
 	Password string
 	Database string
+	// CharsDatabase holds the characters-side tables (characters, guild,
+	// pvp_killboard, ...). When set, queries are rewritten to qualify them;
+	// when empty, everything resolves against Database (single-DB dev mode).
+	CharsDatabase string
 }
 
 type RedisConfig struct {
@@ -52,6 +56,7 @@ func Load() *Config {
 			User:     getEnv("DB_USER", "root"),
 			Password: getEnv("DB_PASS", ""),
 			Database: getEnv("DB_NAME", "azerothcore_world"),
+			CharsDatabase: getEnv("DB_CHARS_NAME", ""),
 		},
 		Redis: RedisConfig{
 			URL: getEnv("REDIS_URL", "redis://localhost:6379"),

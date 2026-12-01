@@ -1,16 +1,16 @@
 package handlers
 
 import (
-	"database/sql"
 	"mortal-atlas-api/internal/config"
+	"mortal-atlas-api/internal/database"
 )
 
 type Handlers struct {
-	db  *sql.DB
+	db  *database.RDB
 	cfg *config.Config
 }
 
-func New(db *sql.DB, cfg *config.Config) *Handlers {
+func New(db *database.RDB, cfg *config.Config) *Handlers {
 	return &Handlers{
 		db:  db,
 		cfg: cfg,

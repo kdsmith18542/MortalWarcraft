@@ -17,12 +17,13 @@ func main() {
 		log.Fatal("JWT_SECRET must be set to a non-default value")
 	}
 
-	// Initialize database connection
+	// Initialize database connection (default database is the world DB)
 	db, err := database.Connect(cfg.Database)
 	if err != nil {
 		log.Fatalf("Failed to connect to database: %v", err)
 	}
 	defer db.Close()
+	rdb := database.Wrap(db, cfg.Database.CharsDatabase)
 
 	// Initialize Redis (optional, for caching)
 	// redisClient := redis.NewClient(&redis.Options{
@@ -52,7 +53,7 @@ func main() {
 	})
 
 	// Initialize API routes
-	api.SetupRoutes(router, db, cfg)
+	api.SetupRoutes(router, rdb, cfg)
 
 	// Start server
 	port := cfg.Server.Port
