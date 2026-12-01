@@ -30,8 +30,8 @@ func (h *Handlers) GetRecentKills(c *gin.Context) {
 			k.notoriety_gain,
 			k.is_zerg,
 			k.kill_time,
-			kg.guildname as killer_guild,
-			vg.guildname as victim_guild
+			kg.name as killer_guild,
+			vg.name as victim_guild
 		FROM pvp_killboard k
 		LEFT JOIN guild kg ON k.killer_guild_id = kg.guildid
 		LEFT JOIN guild vg ON k.victim_guild_id = vg.guildid
@@ -104,8 +104,8 @@ func (h *Handlers) GetKill(c *gin.Context) {
 			k.notoriety_gain,
 			k.is_zerg,
 			k.kill_time,
-			kg.guildname as killer_guild,
-			vg.guildname as victim_guild
+			kg.name as killer_guild,
+			vg.name as victim_guild
 		FROM pvp_killboard k
 		LEFT JOIN guild kg ON k.killer_guild_id = kg.guildid
 		LEFT JOIN guild vg ON k.victim_guild_id = vg.guildid
@@ -232,13 +232,13 @@ func (h *Handlers) GetLeaderboards(c *gin.Context) {
 		query = `
 			SELECT 
 				k.killer_name as name,
-				kg.guildname as guild,
+				kg.name as guild,
 				SUM(k.loot_value) as total_value,
 				COUNT(*) as kill_count
 			FROM pvp_killboard k
 			LEFT JOIN guild kg ON k.killer_guild_id = kg.guildid
 			WHERE ` + timeFilter + `
-			GROUP BY k.killer_guid, k.killer_name, kg.guildname
+			GROUP BY k.killer_guid, k.killer_name, kg.name
 			ORDER BY total_value DESC
 			LIMIT 50
 		`
@@ -246,27 +246,27 @@ func (h *Handlers) GetLeaderboards(c *gin.Context) {
 		query = `
 			SELECT 
 				k.killer_name as name,
-				kg.guildname as guild,
+				kg.name as guild,
 				COUNT(*) as kill_count,
 				SUM(k.loot_value) as total_value
 			FROM pvp_killboard k
 			LEFT JOIN guild kg ON k.killer_guild_id = kg.guildid
 			WHERE ` + timeFilter + ` AND k.is_zerg = 0
-			GROUP BY k.killer_guid, k.killer_name, kg.guildname
+			GROUP BY k.killer_guid, k.killer_name, kg.name
 			ORDER BY kill_count DESC
 			LIMIT 50
 		`
 	case "guild":
 		query = `
 			SELECT 
-				kg.guildname as name,
+				kg.name as name,
 				'' as guild,
 				COUNT(*) as kill_count,
 				SUM(k.loot_value) as total_value
 			FROM pvp_killboard k
 			INNER JOIN guild kg ON k.killer_guild_id = kg.guildid
 			WHERE ` + timeFilter + `
-			GROUP BY k.killer_guild_id, kg.guildname
+			GROUP BY k.killer_guild_id, kg.name
 			ORDER BY kill_count DESC
 			LIMIT 50
 		`
@@ -274,7 +274,7 @@ func (h *Handlers) GetLeaderboards(c *gin.Context) {
 		query = `
 			SELECT 
 				c.name as name,
-				g.guildname as guild,
+				g.name as guild,
 				COALESCE(cn.notoriety_level, 0) as notoriety,
 				0 as kill_count
 			FROM characters c
@@ -289,13 +289,13 @@ func (h *Handlers) GetLeaderboards(c *gin.Context) {
 		query = `
 			SELECT 
 				k.victim_name as name,
-				vg.guildname as guild,
+				vg.name as guild,
 				SUM(k.loot_value) as total_value,
 				COUNT(*) as death_count
 			FROM pvp_killboard k
 			LEFT JOIN guild vg ON k.victim_guild_id = vg.guildid
 			WHERE ` + timeFilter + `
-			GROUP BY k.victim_guid, k.victim_name, vg.guildname
+			GROUP BY k.victim_guid, k.victim_name, vg.name
 			ORDER BY total_value DESC
 			LIMIT 50
 		`
@@ -380,8 +380,8 @@ func (h *Handlers) SearchKills(c *gin.Context) {
 			k.notoriety_gain,
 			k.is_zerg,
 			k.kill_time,
-			kg.guildname as killer_guild,
-			vg.guildname as victim_guild
+			kg.name as killer_guild,
+			vg.name as victim_guild
 		FROM pvp_killboard k
 		LEFT JOIN guild kg ON k.killer_guild_id = kg.guildid
 		LEFT JOIN guild vg ON k.victim_guild_id = vg.guildid

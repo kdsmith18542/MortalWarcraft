@@ -24,7 +24,7 @@ func (h *Handlers) GetCharacterProfile(c *gin.Context) {
 			c.race,
 			c.class,
 			gm.guildid,
-			g.guildname
+			g.name
 		FROM characters c
 		LEFT JOIN guild_member gm ON c.guid = gm.guid
 		LEFT JOIN guild g ON gm.guildid = g.guildid

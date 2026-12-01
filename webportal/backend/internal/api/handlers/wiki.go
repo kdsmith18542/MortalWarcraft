@@ -191,11 +191,13 @@ func (h *Handlers) GetWikiPage(c *gin.Context) {
 	c.JSON(http.StatusOK, page)
 }
 
-// GetWikiPageVersions - Get version history for a wiki page
+// GetWikiPageVersions - Get version history for a wiki page (by slug)
 func (h *Handlers) GetWikiPageVersions(c *gin.Context) {
-	pageID, err := strconv.Atoi(c.Param("id"))
+	slug := c.Param("slug")
+	var pageID int
+	err := h.db.QueryRow("SELECT id FROM wiki_pages WHERE slug = ?", slug).Scan(&pageID)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid page ID"})
+		c.JSON(http.StatusNotFound, gin.H{"error": "Wiki page not found"})
 		return
 	}
 

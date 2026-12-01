@@ -113,7 +113,7 @@ func SetupRoutes(router *gin.Engine, db *database.RDB, cfg *config.Config) {
 		{
 			wiki.GET("/pages", h.GetWikiPages)
 			wiki.GET("/pages/:slug", h.GetWikiPage)
-			wiki.GET("/pages/:id/versions", h.GetWikiPageVersions)
+			wiki.GET("/pages/:slug/versions", h.GetWikiPageVersions)
 			wiki.GET("/search", h.SearchWiki)
 			// Protected routes
 			wiki.POST("/pages", h.AuthMiddleware(), h.CreateWikiPage)

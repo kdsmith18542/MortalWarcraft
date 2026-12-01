@@ -34,8 +34,8 @@ func (h *Handlers) GetHotspots(c *gin.Context) {
 		SELECT 
 			k.zone_id,
 			z.zone_name,
-			ROUND(AVG(k.kill_x), 2) as avg_x,
-			ROUND(AVG(k.kill_y), 2) as avg_y,
+			ROUND(AVG(k.location_x), 2) as avg_x,
+			ROUND(AVG(k.location_y), 2) as avg_y,
 			COUNT(*) as death_count
 		FROM pvp_killboard k
 		LEFT JOIN zones z ON k.zone_id = z.zone_id

@@ -12,14 +12,14 @@ import (
 func (h *Handlers) GetStrongholds(c *gin.Context) {
 	query := `
 		SELECT 
-			tcp.id,
+			tcp.point_id AS id,
 			tcp.zone_id,
 			tcp.point_name,
 			tcp.location_x,
 			tcp.location_y,
 			tcp.location_z,
 			tcp.controlling_guild,
-			g.guildname,
+			g.name,
 			tcp.tax_rate,
 			tcp.owner_message,
 			TIMESTAMPDIFF(SECOND, tcp.control_start_time, NOW()) as control_duration
@@ -92,14 +92,14 @@ func (h *Handlers) GetStronghold(c *gin.Context) {
 
 	query := `
 		SELECT 
-			tcp.id,
+			tcp.point_id AS id,
 			tcp.zone_id,
 			tcp.point_name,
 			tcp.location_x,
 			tcp.location_y,
 			tcp.location_z,
 			tcp.controlling_guild,
-			g.guildname,
+			g.name,
 			tcp.tax_rate,
 			tcp.owner_message,
 			TIMESTAMPDIFF(SECOND, tcp.control_start_time, NOW()) as control_duration

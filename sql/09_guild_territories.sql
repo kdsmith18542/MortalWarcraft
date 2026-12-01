@@ -63,6 +63,9 @@ CREATE TABLE IF NOT EXISTS `territory_control_points` (
   `location_z` FLOAT NOT NULL,
   `controlling_guild` INT UNSIGNED NULL DEFAULT NULL COMMENT 'Guild controlling this point',
   `captured_at` TIMESTAMP NULL DEFAULT NULL,
+  `control_start_time` TIMESTAMP NULL DEFAULT NULL COMMENT 'Portal: when current control began',
+  `tax_rate` TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Portal: tax percent at this point',
+  `owner_message` VARCHAR(255) NOT NULL DEFAULT '' COMMENT 'Portal: owner message',
   PRIMARY KEY (`point_id`),
   INDEX `idx_zone` (`zone_id`),
   INDEX `idx_guild` (`controlling_guild`)
