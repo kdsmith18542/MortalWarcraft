@@ -164,7 +164,29 @@ cargo run --release -- --patch-hitboxes /path/to/wow/client
 
 #### **Step 5: Create MPQ Patch**
 
-**Deterministic (StormLib `smpq`, no root):**
+**One command (builds the DBCs, packs the MPQ, updates the launcher manifest):**
+
+```bash
+# Writes dist/patch-M-<version>.MPQ, byte-for-byte reproducible.
+python3 scripts/package_mmo_patch.py 1.1.0 \
+  --manifest dist/mmo/latest.json \
+  --notes "Custom Spell.dbc: Brace/Hunger/Rift spells + Item.dbc reskins"
+```
+
+The script builds `Spell.dbc` from `dist/Spell.dbc` (pristine 3.3.5a) plus
+`SPELL_CUSTOM_MORTAL.csv`, packs it with the patched `dist/Item.dbc`, verifies
+the archive by extracting it again, and rewrites `patch_url`/`patch_sha256`/
+`patch_size` in the manifest. It refuses to emit an archive whose stock rows
+changed or whose custom IDs are missing. Pass `--base-url http://127.0.0.1:8899`
+to produce a self-contained release directory for a local end-to-end test.
+
+Verified 2026-11-30 end to end: the built `patch-M-1.1.0.MPQ` has 49856 Spell
+rows (all 17 custom IDs) and the custom `Item.dbc` rows; the launcher's
+`--mmo-patch-install` downloads it from a local manifest, verifies the sha256,
+installs it as `Data/patch-M.MPQ`, and a corrupted manifest sha is rejected
+without touching the installed patch.
+
+**Deterministic (StormLib `smpq`, no root), manual:**
 
 ```bash
 # One-time setup (no sudo): fetched from Ubuntu noble, lives in the workspace.
