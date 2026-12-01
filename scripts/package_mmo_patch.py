@@ -6,9 +6,10 @@ Usage:
                          [--base-url URL] [--smpq PATH]
                          [--addon-version V --addon-pack PATH --addon-zip PATH]
 
-Reads the pristine 3.3.5a Spell.dbc (dist/Spell.dbc), the custom spell CSV
-and the patched Item.dbc (dist/Item.dbc), then writes
-dist/patch-M-<patch-version>.MPQ with smpq (v1 format, as Blizzard ships it).
+Reads the Mortal Spell.dbc baseline (dist/Spell.dbc: 3.3.5a plus the four
+Mortal reskins), the custom spell CSV plus numeric overrides, and the patched
+Item.dbc (dist/Item.dbc), then writes dist/patch-M-<patch-version>.MPQ with
+smpq (v1 format, as Blizzard ships it).
 
 With --manifest, the patch_url/patch_sha256/patch_size fields are updated in
 that JSON file (other fields are preserved). If the file does not exist, the

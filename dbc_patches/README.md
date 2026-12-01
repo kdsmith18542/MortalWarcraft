@@ -102,11 +102,12 @@ python3 dbc_patches/build_spell_dbc.py <stock Spell.dbc> \
 ```
 
 Appends the 17 custom rows (90010, 90020-90025, 90030-90034, 90040,
-90050-90052, 900100), stock records byte-identical. Verified 2026-11-30:
+90050-90052, 900100) and applies `SPELL_OVERRIDES_MORTAL.csv` (numeric edits
+to existing rows, currently the 10s RecoveryTime on 32747). Stock records are
+byte-identical except those explicit overrides. Verified 2026-11-30:
 worldserver loads 49856 rows, `.lookup spell` resolves Brace/Hunger/Rift.
-Server-side copy lives in `azerothcore/env/dist/data/dbc/Spell.dbc`;
-rebuilding `patch-M.MPQ` from `gameclientfiles/patched/` still needs
-StormLib/MPQEditor.
+Server-side copy lives in `azerothcore/env/dist/data/dbc/Spell.dbc`.
+`scripts/package_mmo_patch.py` builds the client MPQ from the same inputs.
 
 **A. Spell.dbc - Add Custom Spells**
 
@@ -173,11 +174,12 @@ python3 scripts/package_mmo_patch.py 1.1.0 \
   --notes "Custom Spell.dbc: Brace/Hunger/Rift spells + Item.dbc reskins"
 ```
 
-The script builds `Spell.dbc` from `dist/Spell.dbc` (pristine 3.3.5a) plus
-`SPELL_CUSTOM_MORTAL.csv`, packs it with the patched `dist/Item.dbc`, verifies
-the archive by extracting it again, and rewrites `patch_url`/`patch_sha256`/
-`patch_size` in the manifest. It refuses to emit an archive whose stock rows
-changed or whose custom IDs are missing. Pass `--base-url http://127.0.0.1:8899`
+The script builds `Spell.dbc` from the Mortal baseline `dist/Spell.dbc`
+(3.3.5a plus the four reskins) and `SPELL_CUSTOM_MORTAL.csv` +
+`SPELL_OVERRIDES_MORTAL.csv`, packs it with the patched `dist/Item.dbc`,
+verifies the archive by extracting it again, and rewrites `patch_url`/
+`patch_sha256`/`patch_size` in the manifest. It refuses to emit an archive
+whose stock rows changed or whose custom IDs are missing. Pass `--base-url http://127.0.0.1:8899`
 to produce a self-contained release directory for a local end-to-end test.
 
 Verified 2026-11-30 end to end: the built `patch-M-1.1.0.MPQ` has 49856 Spell
@@ -200,6 +202,21 @@ cd gameclientfiles/patched
 Verified 2026-11-30: smpq extract is byte-identical to the staged DBC, and
 the workspace `mpqx` reader resolves the chain-effective `Spell.dbc` to
 49856 rows with 90010/900100 present (patch-M wins over common.MPQ).
+
+**Publish to the live downloads directory (deploy, only when requested):**
+
+```bash
+# Assets first, manifest last: launchers poll latest.json and would 404 on
+# the patch if the manifest landed before the file.
+rsync -av dist/mmo/patch-M-*.MPQ dist/mmo/*.pack dist/mmo/*.zip \
+  hashhard-dedi:/var/www/mortalwarcraft/downloads/mmo/
+rsync -av dist/mmo/latest.json \
+  hashhard-dedi:/var/www/mortalwarcraft/downloads/mmo/
+curl -s https://mortalwarcraft.cc/downloads/mmo/latest.json | head -20
+```
+
+Keep old `patch-M-<version>.MPQ` files in place so clients mid-update still
+resolve.
 
 **Manual (MPQ Editor):**
 

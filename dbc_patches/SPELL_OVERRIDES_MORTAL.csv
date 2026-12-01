@@ -1,0 +1,10 @@
+# Numeric field overrides applied to existing Spell.dbc records.
+# Format: spell_id,file_column,value   (0-based columns, 0x... allowed)
+#
+# Column map: azerothcore src/server/shared/DataStores/DBCStructure.h
+#   29 = RecoveryTime (ms)
+#
+# 32747 "Mortal Interrupt": 10s cooldown per the Mortal Kit spec.
+# Name, description, icon and 30 yd range live in the dist/Spell.dbc baseline;
+# this override adds the cooldown that was still missing (2026-11-30).
+32747,29,10000

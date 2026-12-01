@@ -2,7 +2,8 @@
 """Build a patched 3.3.5a Spell.dbc from SPELL_CUSTOM_MORTAL.csv.
 
 Replaces the manual WDBX-Editor CSV import step. Appends new rows for every
-custom spell, leaving all 49839 stock records byte-identical.
+custom spell, leaving all 49839 stock records byte-identical except for the
+numeric edits in SPELL_OVERRIDES_MORTAL.csv (same directory as the CSV).
 
 Column map: AzerothCore DBCStructure.h (m_* numbers are file columns).
 
@@ -11,6 +12,7 @@ Usage:
 """
 import struct
 import sys
+from pathlib import Path
 
 # File-column indices (0-based) in the 3.3.5a Spell.dbc (234 cols, 936 bytes).
 C_ID = 0
@@ -80,17 +82,44 @@ def parse_csv(path):
     return spells
 
 
+def parse_overrides(path):
+    """spell_id,column,value rows applied to existing records (numeric columns)."""
+    edits = []
+    if not path.is_file():
+        return edits
+    with open(path, encoding="utf-8-sig") as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            sid, col, val = (t.strip() for t in line.split(",")[:3])
+            edits.append((int(sid), int(col), int(val, 0)))
+    return edits
+
+
 def main(stock_path, csv_path, out_path):
     blob = open(stock_path, "rb").read()
     magic, nrec, nfield, rlen, slen = struct.unpack("<4sIIII", blob[:20])
     assert magic == b"WDBC" and nfield == 234 and rlen == 936, "not a 3.3.5a Spell.dbc"
-    recs = blob[20:20 + nrec * rlen]
+    stock_recs = blob[20:20 + nrec * rlen]
+    recs = bytearray(stock_recs)
     strings = bytearray(blob[20 + nrec * rlen:])
     assert len(strings) == slen
 
     have = set()
+    offsets = {}
     for i in range(nrec):
-        have.add(struct.unpack("<I", recs[i * rlen:i * rlen + 4])[0])
+        sid = struct.unpack("<I", recs[i * rlen:i * rlen + 4])[0]
+        have.add(sid)
+        offsets[sid] = i * rlen
+
+    overrides = parse_overrides(Path(csv_path).with_name("SPELL_OVERRIDES_MORTAL.csv"))
+    for sid, col, val in overrides:
+        if sid not in offsets:
+            sys.exit(f"override references unknown spell {sid}")
+        if not 0 <= col < nfield:
+            sys.exit(f"override column out of range: {sid},{col}")
+        struct.pack_into("<I", recs, offsets[sid] + col * 4, val)
 
     spells = parse_csv(csv_path)
     dup = [s["id"] for s in spells if s["id"] in have]
@@ -155,8 +184,15 @@ def main(stock_path, csv_path, out_path):
     out.extend(new_recs)
     out.extend(strings)
     open(out_path, "wb").write(out)
+    edited = {sid for sid, _, _ in overrides}
+    untouched = all(
+        recs[i * rlen:(i + 1) * rlen] == stock_recs[i * rlen:(i + 1) * rlen]
+        for i in range(nrec)
+        if struct.unpack_from("<I", stock_recs, i * rlen)[0] not in edited
+    )
     print(f"wrote {out_path}: {nrec}+{len(spells)} records, "
-          f"stock bytes untouched: {recs == out[20:20 + nrec * rlen]}")
+          f"overrides: {', '.join(f'{s}:{c}={v}' for s, c, v in overrides) or 'none'}, "
+          f"other stock bytes untouched: {untouched}")
 
 
 if __name__ == "__main__":
