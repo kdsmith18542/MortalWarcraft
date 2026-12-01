@@ -164,6 +164,23 @@ cargo run --release -- --patch-hitboxes /path/to/wow/client
 
 #### **Step 5: Create MPQ Patch**
 
+**Deterministic (StormLib `smpq`, no root):**
+
+```bash
+# One-time setup (no sudo): fetched from Ubuntu noble, lives in the workspace.
+/media/keith/Data2/.tools/smpq -V
+
+# Rebuild patch-M.MPQ from the staged DBCs (v1 format, as Blizzard ships it):
+cd gameclientfiles/patched
+/media/keith/Data2/.tools/smpq -c -M 1 /tmp/patch-M.MPQ DBFilesClient/Spell.dbc
+```
+
+Verified 2026-11-30: smpq extract is byte-identical to the staged DBC, and
+the workspace `mpqx` reader resolves the chain-effective `Spell.dbc` to
+49856 rows with 90010/900100 present (patch-M wins over common.MPQ).
+
+**Manual (MPQ Editor):**
+
 ```bash
 cd /home/keith/wowpack/dbc_patches
 chmod +x CREATE_MPQ_PATCH.sh
