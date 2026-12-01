@@ -182,14 +182,32 @@ pub fn install_patch_mpq(client_dir: &Path, bytes: &[u8]) -> Result<()> {
     Ok(())
 }
 
+fn sha256_file(path: &Path) -> Option<String> {
+    use std::io::Read;
+    let mut f = std::fs::File::open(path).ok()?;
+    let mut hasher = Sha256::new();
+    let mut buf = [0u8; 1 << 20];
+    loop {
+        let n = f.read(&mut buf).ok()?;
+        if n == 0 {
+            break;
+        }
+        hasher.update(&buf[..n]);
+    }
+    Some(hex::encode(hasher.finalize()))
+}
+
 pub fn status(client_dir: &Path, m: &MmoManifest) -> String {
     let addon = installed_version(client_dir);
     let patch = match (&m.patch_url, &m.patch_sha256) {
-        (Some(_), Some(_)) => {
-            if client_dir.join("Data").join(PATCH_MPQ).is_file() {
-                "patch present"
-            } else {
+        (Some(_), Some(sha)) => {
+            let path = client_dir.join("Data").join(PATCH_MPQ);
+            if !path.is_file() {
                 "patch missing"
+            } else if sha256_file(&path).as_deref() == Some(sha.as_str()) {
+                "patch current"
+            } else {
+                "patch update available"
             }
         }
         _ => "no DBC patch published yet",
