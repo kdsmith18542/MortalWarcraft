@@ -17,6 +17,7 @@ public:
 
     static void OnPlayerLogin(Player* player);
     static void SendUiSnapshot(Player* player);
+    static void SendAddonMessage(Player* player, std::string const& prefix, std::string const& message);
     static void OnPlayerLogout(Player* player);
     static void OnPlayerDeath(Player* player, Unit* killer);
     static void OnPlayerEnterZone(Player* player, uint32 zoneId);

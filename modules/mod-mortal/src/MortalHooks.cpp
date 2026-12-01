@@ -6,6 +6,7 @@
 #include "MortalStats.h"
 #include "MortalSurvival.h"
 #include "MortalAuras.h"
+#include "MortalMapPois.h"
 #include "MortalEncumbrance.h"
 #include "GameObject.h"
 #include "Item.h"
@@ -95,6 +96,7 @@ public:
         player->SetFreeTalentPoints(0);
         MortalStats::Apply(player);
         MortalAuras::Sync(player);
+        MortalMapPois::SendPins(player);
         MortalHooks::SendUiSnapshot(player);
     }
 
@@ -356,6 +358,7 @@ void MortalHooks::Load()
     MortalAttributes::Load();
     MortalMastery::Load();
     MortalAuras::Load();
+    MortalMapPois::Load();
     ZoneRiskHandler::Load();
     RegionalBank::Load();
     CraftingSystem::Load();
@@ -385,6 +388,11 @@ static void SendAddon(Player* player, std::string const& prefix, std::string con
     std::string text = prefix + "\t" + message;
     ChatHandler::BuildChatPacket(data, CHAT_MSG_WHISPER, LANG_ADDON, player, player, text);
     player->SendDirectMessage(&data);
+}
+
+void MortalHooks::SendAddonMessage(Player* player, std::string const& prefix, std::string const& message)
+{
+    SendAddon(player, prefix, message);
 }
 
 struct GuildCounts
@@ -504,6 +512,7 @@ void MortalHooks::OnPlayerDeath(Player* player, Unit* /*killer*/)
 void MortalHooks::OnPlayerEnterZone(Player* player, uint32 zoneId)
 {
     LOG_DEBUG("module", "mod-mortal: Player {} entered zone {}", player->GetName(), zoneId);
+    MortalMapPois::SendPins(player);
 }
 
 void MortalHooks::OnPlayerGiveXP(Player* player, uint32 amount, Unit* victim)

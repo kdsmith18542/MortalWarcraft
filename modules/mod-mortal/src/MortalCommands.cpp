@@ -3,6 +3,7 @@
 #include "MortalStats.h"
 #include "MortalSurvival.h"
 #include "MortalEncumbrance.h"
+#include "MortalMapPois.h"
 #include "BountyBoard.h"
 #include "MortalCombatSkills.h"
 #include "LootMgr.h"
@@ -52,6 +53,7 @@ public:
             { "strip",   HandleMwStripCommand,  SEC_PLAYER, Console::No },
             { "hunger",  HandleMwHungerCommand, SEC_MODERATOR, Console::No },
             { "weight",  HandleMwWeightCommand, SEC_PLAYER, Console::No },
+            { "pins",    HandleMwPinsCommand,   SEC_MODERATOR, Console::No },
             { "bounty",  mwBountyTable },
             { "craft",   HandleMwCraftCommand, SEC_PLAYER, Console::No },
             { "spawnlog", HandleMwSpawnLogCommand, SEC_MODERATOR, Console::No },
@@ -274,6 +276,17 @@ public:
         uint32 maxWeight = MortalEncumbrance::GetMaxWeight(player);
         handler->SendSysMessage("Weight: " + std::to_string(weight) + " / " +
             std::to_string(maxWeight) + (weight > maxWeight ? " (overloaded)" : ""));
+        return true;
+    }
+
+    static bool HandleMwPinsCommand(ChatHandler* handler)
+    {
+        Player* player = handler->GetSession()->GetPlayer();
+        if (!player)
+            return true;
+        handler->SendSysMessage("Map POIs loaded: " + std::to_string(MortalMapPois::Count()) + ".");
+        MortalMapPois::SendPins(player);
+        handler->SendSysMessage("Pins re-sent for zone " + std::to_string(player->GetZoneId()) + ".");
         return true;
     }
 
