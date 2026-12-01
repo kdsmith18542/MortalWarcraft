@@ -150,6 +150,13 @@ def make_manifest(args, patch: Path) -> dict:
         }
     if args.notes is not None:
         m["notes"] = args.notes
+    if args.addon_version and args.addon_pack and args.addon_zip:
+        m["version"] = args.addon_version
+        m["addon_url"] = f"{args.base_url}/{args.addon_zip.name}"
+        m["addon_sha256"] = sha256(args.addon_zip)
+        m["addon_pack_url"] = f"{args.base_url}/{args.addon_pack.name}"
+        m["addon_pack_sha256"] = sha256(args.addon_pack)
+        m["addon_pack_size"] = args.addon_pack.stat().st_size
     # All assets live in the same directory; rebasing keeps a local/HTTP test
     # fully self-contained instead of half-fetching from production.
     for key in ("addon_url", "addon_pack_url"):
