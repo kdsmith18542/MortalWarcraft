@@ -1,0 +1,162 @@
+# Mortal Warcraft — Live Verification List
+
+Status: 2026-11-02 — sections 1-2 verified in-client.
+Applied: armor masteries + stat clamp, mastery passives, persistent hunger,
+vanilla Interrupt reskin, 32 Mortal skills, custom skill sources (MortalUI 1.1.8).
+
+Use this as the fast pass after each build. Mark ✅ / ❌ and note the build
+date. Server logs: `docker exec mw-ac-run tail -50 /tmp/world13.log`.
+Character DB: `docker exec -e MYSQL_PWD="$PW" mw-mysql mysql -uroot acore_characters`.
+
+## 0. Preconditions
+
+- [ ] Launcher shows **MortalUI 1.1.1** (Patch client)
+- [ ] `Data/enUS/realmlist.wtf` = `set realmlist 127.0.0.1`
+- [ ] Realm up: auth 3724 + world 8085 listening
+- [ ] `Errors.log` is 0 bytes after login
+- [ ] Login character: Haldanyr (or a fresh level 1)
+
+## 1. Stat engine (spec 84)
+
+Expected for Haldanyr: STR 5, AGI 3, STA 7, INT 5, SPI 2.
+
+| Check | Expected | Where |
+|---|---|---|
+| [ ] Character sheet stats | Match DB `character_mortal_attributes` | C → Mortal tab |
+| [ ] Max HP | `50 + STA*10` + gear HP (≈120) | C → Mortal tab |
+| [ ] Max Mana | `100 + INT*10` + gear (≈150) | C → Mortal tab |
+| [ ] Melee AP | `2*STR + 0.5*AGI + weaponSkill/5` (≈13) | C → Mortal tab |
+| [ ] Ranged AP | `2*AGI + 0.5*STR + weaponSkill/5` | C → Mortal tab |
+| [ ] Spell power | `2*INT + 0.5*SPI + bestMagic/5` (≈11) | Spell tooltip |
+| [ ] Spend 1 attr point | HP/AP/SP change immediately | C → Mortal `+` |
+| [ ] Mana regen (staged, needs restart) | ~`2 + SPI*0.1`/s, ×0.3 while casting | Watch mana bar |
+| [ ] Gear swap | Stats change but Mortal base stays | Equip/unequip |
+| [ ] Gear overflow | No stat above 150; total never above 400 | C → Mortal |
+| [ ] Armor masteries | Cloth/Leather/Mail/Plate seeded for your class | C → Mortal |
+| [ ] Armor mitigation | Wearing the matching armor type reduces melee damage up to 20% | Health |
+| [ ] `.mw stats` | Prints STR/AGI/STA/INT/SPI + HP/Mana/AP/SP | Chat |
+
+## 2. Skills
+
+| Check | Expected | Where |
+|---|---|---|
+| [ ] Kill with 2H mace | Mortal **Maces** +, Swords unchanged | C → Mortal skills |
+| [ ] Kill with staff/dagger | **Spears/Swords** + | C → Mortal skills |
+| [ ] Kill with gun/bow | **Crossbows/Bows** + | C → Mortal skills |
+| [ ] Take melee damage | **Defense** + (max once per 2s) | C → Mortal skills |
+| [ ] Cast Fireball/Frostbolt | **Fire/Frost** + | C → Mortal skills |
+| [ ] Login message | "Gathering kit granted..." once | Chat |
+| [ ] Inventory | Mining Pick, Skinning Knife, Fishing Pole | Bags |
+| [ ] Spellbook | Mining, Herbalism, Skinning, Fishing + tracking | Spellbook |
+| [ ] Mine a node | **Mining** + (mirrors vanilla) | C → Mortal skills |
+| [ ] Pick an herb | **Herbalism** + | C → Mortal skills |
+| [ ] Skin a corpse | **Skinning** + | C → Mortal skills |
+| [ ] Catch a fish | **Fishing** + | C → Mortal skills |
+| [ ] Craft BS/LW/Alchemy item | **Blacksmithing/Leatherworking/Alchemy** + | C → Mortal skills |
+| [ ] Gather any node | **Material Lore** + | C → Mortal skills |
+| [ ] Kill a humanoid | **Pickpocket** + | C → Mortal skills |
+| [ ] Loot an item | **Encumbrance** + (max once per 2s) | C → Mortal skills |
+| [ ] Mount up | **Riding** + | C → Mortal skills |
+| [ ] Vanilla weapon/defense | Pinned at max, no longer climbing | Vanilla skills (hidden) |
+| [ ] `.mw status` | Shows skills + pool + mastery | Chat |
+
+## 2b. Core Combat Kit
+
+| Check | Expected | Where |
+|---|---|---|
+| [ ] Spellbook | "Mortal Interrupt" (reskinned name/description) | Spellbook |
+| [ ] Spell tooltip | 30 yd, 10s cooldown, 3s lockout | Spellbook |
+| [ ] Client patch | `Data/patch-M.MPQ` installed (3.4 MB) | Client folder |
+| [ ] Target casting + Shift-I | Cast stops, 3s lockout, 10s CD | Target cast bar |
+| [ ] Kit button | Same as Shift-I | Mortal Kit bar |
+| [ ] `/interrupt` | Works out of combat; secure button in combat | Chat |
+| [ ] `/kit` | Toggles the kit bar | Chat |
+| [ ] Brace | Gone from commands, UI and server | Chat/UI |
+
+## 3. Mastery
+
+| Check | Expected | Where |
+|---|---|---|
+| [ ] `N` / `/mastery` / `/mortal` / tab button | Mastery window opens | UI |
+| [ ] Below 50 skill points | `Available: 0`, Invest disabled | Mastery window |
+| [ ] At 50 skill points | `Available: 1` | Mastery window |
+| [ ] Invest Warlord | +2 STR, Warlord count +1, available −1 | C → Mortal + DB |
+| [ ] Relog | Investment persists | DB `character_mortal_progress` |
+| [ ] Warlord passive | +1% melee damage per invested point | Damage numbers |
+| [ ] Guardian passive | -1% melee damage taken per invested point | Damage taken |
+| [ ] Explorer passive | +0.5% dodge per invested point | Dodge/combat log |
+| [ ] `.mw mastery respec` | Points refunded, gifts removed, available restored | Chat + C |
+| [ ] Vanilla talent frame | Never opens; 0 talent points at level 10+ | N / talents button |
+
+## 3b. Hunger
+
+| Check | Expected | Where |
+|---|---|---|
+| [ ] Hunger bar | Starts at 100 and ticks down 1/min | UI |
+| [ ] `.mw hunger 5` | Sets hunger to 5 (GM) | Chat + bar |
+| [ ] Wait 1 min | Hunger 5 → 4 | UI |
+| [ ] Eat food | Hunger +20 | UI |
+| [ ] `.mw hunger 0` + wait | Starvation damage + message | Health/chat |
+| [ ] Relog | Hunger persists | DB `character_mortal_survival` |
+
+## 4. Starter package
+
+| Check | Expected | Where |
+|---|---|---|
+| [ ] Fresh character | Welcome messages (no trainers/talents) | Chat |
+| [ ] Fresh character | 10 unspent points, two seeded skills | C → Mortal |
+| [ ] Existing Haldanyr | Starter not re-applied | DB `starter_applied=1` |
+| [ ] Fresh character spellbook | Gathering spells only, no class starters | Spellbook / server log ("starts with N spells") |
+| [ ] New character class spells | Stripped once at starter; gathering/tracking remain | Spellbook / log |
+| [ ] `.mw strip` | Removes vanilla class spells on demand | Spellbook |
+| [ ] Existing characters | Spells are never auto-removed after starter | Relog |
+| [ ] Fishing achievement | One-time onboarding pop on first grant | Achievement toast |
+| [ ] DK character | Starter applied (known gap: no Ebon Hold/runes) | Chat |
+
+## 5. Zones / risk
+
+| Check | Expected | Where |
+|---|---|---|
+| [ ] Elwynn / Azuremyst | `[Safe Zone]` | Zone banner |
+| [ ] Westfall | `[Medium Risk]` | Zone banner |
+| [ ] Stranglethorn Vale | `[FULL LOOT ZONE]` + PvP flag | Banner + portrait |
+| [ ] Outland/Northrend zone | Not Green (Yellow/Red) | Banner |
+| [ ] Unknown/test zone | Green (documented fallback) | Banner |
+
+## 6. Talents / RDF / vanilla systems
+
+| Check | Expected | Where |
+|---|---|---|
+| [ ] `Rate.Talent=0` + hook | 0 points even after `.levelup 10` | Talent frame |
+| [ ] RDF disabled | Queue unavailable/rejected | Dungeon Finder |
+| [ ] XP | No vanilla XP gain | XP bar |
+| [ ] Vanilla skill gain | Weapon/defense frozen at max | Skills |
+
+## 7. Commands
+
+- [ ] `.mw status` — summary
+- [ ] `.mw attr str 1` — spends 1 point
+- [ ] `.mw attr sta 5` — shift-click equivalent
+- [ ] `.mw mastery spend warlord` — refuses at 0, works at 50+
+- [ ] `.mw mastery respec` — refunds invested points
+- [ ] `.mw attr str 999` — refuses over caps
+
+## 8. Launcher / patch
+
+- [ ] Patch client → 1.1.1, realmlist stays `127.0.0.1`
+- [ ] Check shows installed, no DBC patch
+- [ ] Launch MMO uses the configured realmlist
+- [ ] Addon folder has `ui_mastery.lua`
+- [ ] `--self-check` reports up-to-date or available against the launcher manifest
+- [ ] `--self-update` swaps the running launcher transactionally (`.bak` kept, no
+      `.new`/`.old` residue, replaced binary executes) — see `/tmp` selftest pattern;
+      new version applies on next start
+
+## 9. Known not-yet-wired (do not fail the pass)
+
+- Shrine +5/s bonus and resting 1.5x multiplier
+- Lumberjacking/Carpentry gain sources (need custom trees/recipes); armor encumbrance-penalty reduction and real weight (item weight is not loaded in this core); temperature/influence/stronghold
+- DBC reskin of Interrupt 32747 (name/icon/range/CD) via patch-M.MPQ
+- Mortal attribute overflow normalization from gear
+- Mastery respec
+- Hunger / encumbrance / temperature / influence / stronghold systems
