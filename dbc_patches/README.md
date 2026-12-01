@@ -109,6 +109,14 @@ worldserver loads 49856 rows, `.lookup spell` resolves Brace/Hunger/Rift.
 Server-side copy lives in `azerothcore/env/dist/data/dbc/Spell.dbc`.
 `scripts/package_mmo_patch.py` builds the client MPQ from the same inputs.
 
+**Use the same baseline for both sides.** `dist/Spell.dbc` is the 3.3.5a file
+plus four Mortal reskins (2983 Pathfinder's Step, 12975 Rallying Cry, 22812
+Bulwark Stance, 32747 Mortal Interrupt). The live server's
+`server-data/dbc/Spell.dbc` is still stock and differs in exactly those four
+rows; rebuilding the patch from it would ship stock names/range to the client
+while the local server keeps the reskins. Ship the built `Spell.dbc` (or
+reproduce the four reskins) before publishing a client MPQ.
+
 **A. Spell.dbc - Add Custom Spells**
 
 ```bash
