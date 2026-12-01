@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS `atlas_user_game_link` (
     `atlas_user_id` INT UNSIGNED NOT NULL,
     `account_id` INT UNSIGNED NOT NULL COMMENT 'Game account ID',
     `character_guid` INT UNSIGNED NULL COMMENT 'Primary character GUID (optional)',
-    `linked_at` TIMESTAMP NOT NULL DEFAULT 0,
+    `linked_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `last_sync` TIMESTAMP NULL DEFAULT NULL,
     UNIQUE KEY `idx_atlas_user` (`atlas_user_id`),
     UNIQUE KEY `idx_account` (`account_id`),

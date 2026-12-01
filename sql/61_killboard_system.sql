@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS `pvp_killboard` (
     `loot_value` BIGINT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Total gold value in copper',
     `notoriety_gain` INT NOT NULL DEFAULT 0 COMMENT 'Notoriety gained from kill',
     `is_zerg` TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'True if > 5 attackers',
-    `kill_time` TIMESTAMP NOT NULL DEFAULT 0,
+    `kill_time` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `killer_guild_id` INT UNSIGNED DEFAULT NULL COMMENT 'Guild ID of killer',
     `victim_guild_id` INT UNSIGNED DEFAULT NULL COMMENT 'Guild ID of victim',
     PRIMARY KEY (`kill_id`),
@@ -79,7 +79,7 @@ COMMENT='Loot dropped in PvP kills';
 CREATE TABLE IF NOT EXISTS `character_notoriety` (
     `guid` INT UNSIGNED NOT NULL,
     `notoriety_level` INT NOT NULL DEFAULT 0 COMMENT 'Current notoriety score',
-    `last_updated` TIMESTAMP NOT NULL DEFAULT 0 ON UPDATE CURRENT_TIMESTAMP,
+    `last_updated` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (`guid`),
     INDEX `idx_notoriety_level` (`notoriety_level`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci

@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS `resource_nodes` (
   `depletion_rate` FLOAT NOT NULL DEFAULT 1.0 COMMENT 'Resources depleted per hour',
   `regeneration_rate` FLOAT NOT NULL DEFAULT 0.5 COMMENT 'Resources regenerated per hour',
   `last_harvested` TIMESTAMP NULL DEFAULT NULL,
-  `last_updated` TIMESTAMP NOT NULL DEFAULT 0 ON UPDATE CURRENT_TIMESTAMP,
+  `last_updated` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`node_id`),
   INDEX `idx_zone` (`zone_id`),
   INDEX `idx_guild` (`owning_guild`),

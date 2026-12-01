@@ -17,6 +17,7 @@ var charsTables = []string{
 	"guild",
 	"guild_member",
 	"mortal_bounty_board",
+	"territory_control_points",
 	"pvp_killboard",
 	"pvp_killboard_participants",
 	"pvp_killboard_loot",

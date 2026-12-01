@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS `dynamic_events` (
   `location_x` FLOAT NULL DEFAULT NULL COMMENT 'NULL = zone-wide event',
   `location_y` FLOAT NULL DEFAULT NULL,
   `location_z` FLOAT NULL DEFAULT NULL,
-  `start_time` TIMESTAMP NOT NULL DEFAULT 0,
+  `start_time` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `end_time` TIMESTAMP NULL DEFAULT NULL,
   `duration` INT UNSIGNED NOT NULL DEFAULT 3600 COMMENT 'Event duration in seconds',
   `is_active` TINYINT UNSIGNED NOT NULL DEFAULT 1,

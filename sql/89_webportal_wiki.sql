@@ -23,8 +23,8 @@ CREATE TABLE IF NOT EXISTS `wiki_pages` (
     `codex_requirements` JSON NULL COMMENT 'e.g. ["CODEX_RUNECRAFTING_INTRO"]',
     `created_by_user_id` INT UNSIGNED NOT NULL,
     `updated_by_user_id` INT UNSIGNED NOT NULL,
-    `created_at` TIMESTAMP NOT NULL DEFAULT 0,
-    `updated_at` TIMESTAMP NOT NULL DEFAULT 0 ,
+    `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ,
     INDEX `idx_category` (`category`),
     INDEX `idx_visibility` (`visibility`),
     INDEX `idx_published` (`is_published`)
@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS `wiki_page_versions` (
     `min_role_required` VARCHAR(32) NOT NULL,
     `codex_requirements` JSON NULL,
     `edited_by_user_id` INT UNSIGNED NOT NULL,
-    `edited_at` TIMESTAMP NOT NULL DEFAULT 0,
+    `edited_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `comment` VARCHAR(512) NULL,
     INDEX `idx_page_version` (`page_id`, `version_number`),
     FOREIGN KEY (`page_id`) REFERENCES `wiki_pages` (`id`) ON DELETE CASCADE
@@ -59,7 +59,7 @@ CREATE TABLE IF NOT EXISTS `wiki_page_links` (
     `from_page_id` INT UNSIGNED NOT NULL,
     `to_page_id` INT UNSIGNED NOT NULL,
     `link_text` VARCHAR(256) NULL,
-    `created_at` TIMESTAMP NOT NULL DEFAULT 0,
+    `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     INDEX `idx_from_page` (`from_page_id`),
     INDEX `idx_to_page` (`to_page_id`),
     FOREIGN KEY (`from_page_id`) REFERENCES `wiki_pages` (`id`) ON DELETE CASCADE,

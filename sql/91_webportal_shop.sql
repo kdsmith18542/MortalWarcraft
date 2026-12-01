@@ -26,8 +26,8 @@ CREATE TABLE IF NOT EXISTS `atlas_shop_products` (
     `is_active` TINYINT(1) NOT NULL DEFAULT 1,
     `is_subscription` TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 if recurring subscription',
     `subscription_days` INT UNSIGNED NULL COMMENT 'Days for subscription (30, 90, 365)',
-    `created_at` TIMESTAMP NOT NULL DEFAULT 0,
-    `updated_at` TIMESTAMP NOT NULL DEFAULT 0 ,
+    `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ,
     INDEX `idx_category` (`category`),
     INDEX `idx_is_active` (`is_active`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Shop Products';
@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS `atlas_shop_purchases` (
     `status` VARCHAR(16) NOT NULL DEFAULT 'pending' COMMENT 'pending, completed, failed, refunded',
     `game_delivered` TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 if item/effect delivered to game',
     `delivered_at` TIMESTAMP NULL,
-    `created_at` TIMESTAMP NOT NULL DEFAULT 0,
+    `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     INDEX `idx_user_id` (`user_id`),
     INDEX `idx_product_id` (`product_id`),
     INDEX `idx_status` (`status`),
@@ -67,7 +67,7 @@ CREATE TABLE IF NOT EXISTS `atlas_shop_subscriptions` (
     `user_id` INT UNSIGNED NOT NULL COMMENT 'FK to atlas_users.id',
     `product_id` INT UNSIGNED NOT NULL COMMENT 'FK to atlas_shop_products.id',
     `status` VARCHAR(16) NOT NULL DEFAULT 'active' COMMENT 'active, cancelled, expired',
-    `started_at` TIMESTAMP NOT NULL DEFAULT 0,
+    `started_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `expires_at` TIMESTAMP NOT NULL,
     `cancelled_at` TIMESTAMP NULL,
     `auto_renew` TINYINT(1) NOT NULL DEFAULT 1,

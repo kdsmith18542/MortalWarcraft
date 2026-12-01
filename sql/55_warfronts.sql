@@ -38,6 +38,7 @@ CREATE TABLE IF NOT EXISTS `warfronts_entries` (
   `player_guid` INT UNSIGNED NOT NULL COMMENT 'Player GUID',
   `guild_id` INT UNSIGNED NULL COMMENT 'Guild ID (if in guild)',
   `entered_at` INT UNSIGNED NOT NULL COMMENT 'Unix timestamp',
+  `extracted` TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'Did player extract successfully?',
   PRIMARY KEY (`id`),
   KEY `idx_warfront` (`warfront_id`),
   KEY `idx_player` (`player_guid`)

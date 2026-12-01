@@ -70,3 +70,12 @@ func TestRewriteExecTables(t *testing.T) {
 		t.Fatalf("got %q want %q", got, want)
 	}
 }
+
+func TestRewriteTerritoryReadsChars(t *testing.T) {
+	r := wrapForTest()
+	got := r.rewrite("SELECT * FROM territory_control_points WHERE zone_id = ?")
+	want := "SELECT * FROM acore_mortal_characters.territory_control_points WHERE zone_id = ?"
+	if got != want {
+		t.Fatalf("got %q want %q", got, want)
+	}
+}

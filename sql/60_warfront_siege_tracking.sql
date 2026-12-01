@@ -32,9 +32,9 @@ CREATE TABLE IF NOT EXISTS `mortal_siege_kills` (
   KEY `idx_time` (`killed_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Siege kill tracking for killfeed';
 
--- Add extracted field to warfronts_entries
-ALTER TABLE `warfronts_entries` 
-ADD COLUMN IF NOT EXISTS `extracted` TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'Did player extract successfully?' AFTER `entered_at`;
+-- NOTE: `extracted` on warfronts_entries lives in sql/55_warfronts.sql
+-- (that table's home). The ALTER that was here used MySQL-incompatible
+-- ADD COLUMN IF NOT EXISTS and targeted a table from another file.
 
 -- Siege Objectives Tracking
 CREATE TABLE IF NOT EXISTS `mortal_siege_objectives` (
@@ -102,8 +102,12 @@ CREATE TABLE IF NOT EXISTS `guild_sieges` (
   `zone_id` INT UNSIGNED NOT NULL COMMENT 'Zone ID of stronghold',
   `phase` TINYINT UNSIGNED NOT NULL DEFAULT 1 COMMENT 'Siege phase (1=declaration, 2=preparation, 3=battle, 4=complete)',
   `current_stage` TINYINT UNSIGNED NOT NULL DEFAULT 1 COMMENT 'Current siege stage (1=outer, 2=inner, 3=sigil)',
+  `lifecycle_stage` TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Lifecycle stage (0=announced, 1=signup, 2=lock_in, 3=active, 4=complete)',
   `start_time` INT UNSIGNED NOT NULL COMMENT 'Siege start timestamp',
   `end_time` INT UNSIGNED NULL COMMENT 'Siege end timestamp',
+  `cleanup_end_time` INT UNSIGNED NULL COMMENT 'Cleanup phase end timestamp',
+  `minimum_level` TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Minimum level requirement',
+  `minimum_standing` INT NOT NULL DEFAULT 0 COMMENT 'Minimum Standing requirement',
   `vulnerability_start` INT UNSIGNED NOT NULL COMMENT 'Vulnerability window start',
   `vulnerability_end` INT UNSIGNED NOT NULL COMMENT 'Vulnerability window end',
   `captured` TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'Was stronghold captured?',
@@ -164,6 +168,8 @@ CREATE TABLE IF NOT EXISTS `mortal_siege_participants` (
   `is_locked_in` TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'Is player locked in?',
   `is_in_staging` TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'Is player in staging area?',
   `is_active` TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'Is player active in battle?',
+  `is_late_join` TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'Did player join during lock-in phase?',
+  `last_active_time` INT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Last activity timestamp',
   PRIMARY KEY (`id`),
   UNIQUE KEY `idx_siege_player` (`siege_id`, `player_guid`),
   KEY `idx_siege` (`siege_id`),
@@ -171,15 +177,8 @@ CREATE TABLE IF NOT EXISTS `mortal_siege_participants` (
   KEY `idx_guild` (`guild_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Siege participant signup tracking';
 
--- Add lifecycle_stage to guild_sieges if not exists
-ALTER TABLE `guild_sieges` 
-ADD COLUMN IF NOT EXISTS `lifecycle_stage` TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Lifecycle stage (0=announced, 1=signup, 2=lock_in, 3=active, 4=complete)' AFTER `current_stage`;
-
--- Add cleanup phase and requirements to guild_sieges
-ALTER TABLE `guild_sieges`
-ADD COLUMN IF NOT EXISTS `cleanup_end_time` INT UNSIGNED NULL COMMENT 'Cleanup phase end timestamp' AFTER `end_time`,
-ADD COLUMN IF NOT EXISTS `minimum_level` TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Minimum level requirement' AFTER `cleanup_end_time`,
-ADD COLUMN IF NOT EXISTS `minimum_standing` INT NOT NULL DEFAULT 0 COMMENT 'Minimum Standing requirement' AFTER `minimum_level`;
+-- Lifecycle/requirement columns live in the CREATE TABLEs above (MySQL has
+-- no ADD COLUMN IF NOT EXISTS; folded for idempotent re-runs).
 
 -- Siege Staging Areas Configuration
 CREATE TABLE IF NOT EXISTS `mortal_siege_staging_areas` (
@@ -195,9 +194,4 @@ CREATE TABLE IF NOT EXISTS `mortal_siege_staging_areas` (
   `defender_o` FLOAT NOT NULL COMMENT 'Defender staging O',
   PRIMARY KEY (`siege_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Siege staging area coordinates';
-
--- Add is_late_join and last_active_time to participants
-ALTER TABLE `mortal_siege_participants`
-ADD COLUMN IF NOT EXISTS `is_late_join` TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'Did player join during lock-in phase?' AFTER `is_active`,
-ADD COLUMN IF NOT EXISTS `last_active_time` INT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Last activity timestamp' AFTER `is_late_join`;
 
