@@ -94,6 +94,20 @@ cd /home/keith/wowpack/azerothcore
 
 #### **Step 3: Edit DBCs**
 
+**Deterministic Spell.dbc (no WDBX needed):**
+
+```bash
+python3 dbc_patches/build_spell_dbc.py <stock Spell.dbc> \
+    dbc_patches/SPELL_CUSTOM_MORTAL.csv gameclientfiles/patched/DBFilesClient/Spell.dbc
+```
+
+Appends the 17 custom rows (90010, 90020-90025, 90030-90034, 90040,
+90050-90052, 900100), stock records byte-identical. Verified 2026-11-30:
+worldserver loads 49856 rows, `.lookup spell` resolves Brace/Hunger/Rift.
+Server-side copy lives in `azerothcore/env/dist/data/dbc/Spell.dbc`;
+rebuilding `patch-M.MPQ` from `gameclientfiles/patched/` still needs
+StormLib/MPQEditor.
+
 **A. Spell.dbc - Add Custom Spells**
 
 ```bash
