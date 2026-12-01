@@ -2,7 +2,9 @@ import axios from 'axios'
 import { useAuthStore } from '../stores/authStore'
 
 const apiClient = axios.create({
-  baseURL: '/api/v1',
+  // Production serves the API under /atlas/api (the apex /api/* routes to
+  // the profile service); local dev proxies /api to the backend.
+  baseURL: (import.meta.env.VITE_API_BASE as string | undefined) || '/api/v1',
   headers: {
     'Content-Type': 'application/json',
   },
@@ -33,7 +35,8 @@ apiClient.interceptors.response.use(
       originalRequest._retry = true
 
       try {
-        const response = await axios.post('/api/v1/auth/refresh', {}, {
+        const base = (import.meta.env.VITE_API_BASE as string | undefined) || '/api/v1'
+        const response = await axios.post(`${base}/auth/refresh`, {}, {
           headers: {
             Authorization: `Bearer ${useAuthStore.getState().token}`,
           },
