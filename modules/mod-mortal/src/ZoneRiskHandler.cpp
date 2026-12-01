@@ -1,5 +1,6 @@
 #include "ZoneRiskHandler.h"
 #include "Player.h"
+#include "Map.h"
 #include "WorldSession.h"
 #include "Chat.h"
 #include "DatabaseEnv.h"
@@ -16,10 +17,29 @@ void ZoneRiskHandler::Unload() { s_zoneRiskTiers.clear(); }
 
 void ZoneRiskHandler::OnZoneChange(Player* player, uint32 newZone)
 {
-    uint32 riskTier = GetRiskTier(newZone);
-    SendZoneBanner(player, newZone);
+    uint32 riskTier = GetRiskTierForPlayer(player);
+    SendZoneBanner(player, newZone, riskTier);
     if (riskTier == RISK_TIER_GREEN) player->SetPvP(false);
     else if (riskTier == RISK_TIER_RED) player->SetPvP(true);
+}
+
+uint32 ZoneRiskHandler::GetRiskTierForPlayer(Player* player)
+{
+    if (!player)
+        return RISK_TIER_GREEN;
+
+    Map* map = player->GetMap();
+    if (map)
+    {
+        if (map->IsRaid())
+            return RISK_TIER_RED;
+        if (map->IsDungeon())
+            return RISK_TIER_YELLOW;
+        if (map->IsBattlegroundOrArena())
+            return RISK_TIER_RED;
+    }
+
+    return GetRiskTier(player->GetZoneId());
 }
 
 uint32 ZoneRiskHandler::GetRiskTier(uint32 zoneId)
@@ -32,9 +52,8 @@ bool ZoneRiskHandler::IsAllowedZone(uint32 zoneId) { return s_zoneRiskTiers.find
 bool ZoneRiskHandler::IsPvPAllowed(uint32 zoneId) { return GetRiskTier(zoneId) >= RISK_TIER_YELLOW; }
 bool ZoneRiskHandler::IsFullLoot(uint32 zoneId) { return GetRiskTier(zoneId) == RISK_TIER_RED; }
 
-void ZoneRiskHandler::SendZoneBanner(Player* player, uint32 zoneId)
+void ZoneRiskHandler::SendZoneBanner(Player* player, uint32 zoneId, uint32 riskTier)
 {
-    uint32 riskTier = GetRiskTier(zoneId);
     std::string zoneName = "Unknown";
     if (AreaTableEntry const* area = sAreaTableStore.LookupEntry(zoneId))
         zoneName = area->area_name[0];

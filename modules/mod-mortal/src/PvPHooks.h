@@ -11,7 +11,7 @@ public:
     static void OnDeath(Player* player, Unit* killer);
     static void OnPlayerKillPlayer(Player* killer, Player* victim);
     static void HandleLootOnDeath(Player* victim, Player* killer);
-    static void HandleCorpseChest(Player* victim);
+    static void HandleCorpseChest(Player* victim, Player* killer);
     static bool IsInRedZone(Player* player);
     static bool IsInYellowZone(Player* player);
 };

@@ -4,9 +4,9 @@
 
 set -e
 
-SERVER_IP="209.208.28.192"
-SERVER_USER="root"
-SERVER_PASS="***REMOVED***"
+SERVER_IP="${MW_GPU_HOST:-209.208.28.192}"
+SERVER_USER="${MW_GPU_USER:-root}"
+SERVER_PASS="${MW_GPU_PASS:?set MW_GPU_PASS (the old password is public in git history and must be rotated)}"
 REMOTE_DIR="/opt/mortal-warcraft"
 COMMAND="${1:-status}"
 

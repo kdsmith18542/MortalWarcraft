@@ -84,6 +84,7 @@ docker-compose.override.yml
 test_json_parsing
 *_test.go
 *_test.rs
+!webportal/**/*_test.go
 
 # OS
 Thumbs.db

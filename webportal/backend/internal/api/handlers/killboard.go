@@ -5,7 +5,6 @@ import (
 	"mortal-atlas-api/internal/models"
 	"net/http"
 	"strconv"
-	"time"
 
 	"github.com/gin-gonic/gin"
 )
@@ -101,10 +100,6 @@ func (h *Handlers) GetKill(c *gin.Context) {
 			k.victim_name,
 			k.zone_id,
 			k.zone_name,
-			k.map_id,
-			k.location_x,
-			k.location_y,
-			k.location_z,
 			k.loot_value,
 			k.notoriety_gain,
 			k.is_zerg,
@@ -119,7 +114,6 @@ func (h *Handlers) GetKill(c *gin.Context) {
 
 	var kill models.Kill
 	var killerGuild, victimGuild sql.NullString
-	var mapID int
 
 	err = h.db.QueryRow(query, killID).Scan(
 		&kill.ID,
@@ -129,8 +123,6 @@ func (h *Handlers) GetKill(c *gin.Context) {
 		&kill.VictimName,
 		&kill.ZoneID,
 		&kill.ZoneName,
-		&mapID,
-		&kill.KillTime,
 		&kill.LootValue,
 		&kill.Notoriety,
 		&kill.IsZerg,
@@ -157,12 +149,10 @@ func (h *Handlers) GetKill(c *gin.Context) {
 
 	// Get participants
 	participantsQuery := `
-		SELECT 
-			character_guid,
+		SELECT
 			character_name,
-			guild_id,
-			damage_dealt,
-			is_killer
+			is_killer,
+			damage_dealt
 		FROM pvp_killboard_participants
 		WHERE kill_id = ?
 		ORDER BY damage_dealt DESC
@@ -171,26 +161,15 @@ func (h *Handlers) GetKill(c *gin.Context) {
 	participantRows, err := h.db.Query(participantsQuery, killID)
 	if err == nil {
 		defer participantRows.Close()
-		
-		// Add participants to kill object
-		participants := []map[string]interface{}{}
+
+		var participants []models.KillParticipant
 		for participantRows.Next() {
-			var participantName string
-			var participantRole string
-			var damageDealt int
-			
-			if err := participantRows.Scan(&participantName, &participantRole, &damageDealt); err == nil {
-				participants = append(participants, map[string]interface{}{
-					"name":   participantName,
-					"role":   participantRole,
-					"damage": damageDealt,
-				})
+			var participant models.KillParticipant
+			if err := participantRows.Scan(&participant.Name, &participant.IsKiller, &participant.Damage); err == nil {
+				participants = append(participants, participant)
 			}
 		}
-		
-		if len(participants) > 0 {
-			kill["participants"] = participants
-		}
+		kill.Participants = participants
 	}
 
 	// Get loot

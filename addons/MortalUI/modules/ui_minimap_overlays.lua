@@ -11,13 +11,14 @@ MinimapOverlaysFrame:SetFrameStrata("BACKGROUND")
 MinimapOverlaysFrame:SetFrameLevel(Minimap:GetFrameLevel() + 1)
 MinimapOverlaysFrame:EnableMouse(false)
 
--- Border overlay for risk zones
-local borderOverlay = MinimapOverlaysFrame:CreateTexture(nil, "OVERLAY")
-borderOverlay:SetAllPoints(MinimapOverlaysFrame)
-borderOverlay:SetBlendMode("ADD")
-borderOverlay:SetAlpha(0.5)
-borderOverlay:Hide()
-MinimapOverlaysFrame.borderOverlay = borderOverlay
+-- Risk tint on the vanilla minimap ring, so the overlay stays circular.
+local zoneRing = MinimapOverlaysFrame:CreateTexture(nil, "OVERLAY")
+zoneRing:SetTexture("Interface\\Minimap\\UI-Minimap-Border")
+zoneRing:SetTexCoord(0.25, 1.0, 0.125, 0.875)
+zoneRing:SetPoint("CENTER", MinimapBackdrop, "CENTER", 0, 0)
+zoneRing:SetSize(192, 192)
+zoneRing:Hide()
+MinimapOverlaysFrame.zoneRing = zoneRing
 
 -- Warning icon for Red zones
 local warningIcon = MinimapOverlaysFrame:CreateTexture(nil, "OVERLAY")
@@ -35,18 +36,15 @@ local function ApplyMinimapOverlay(zoneType)
     currentZoneType = zoneType or "green"
     
     if zoneType == "green" then
-        -- No overlay for Green zones
-        borderOverlay:Hide()
+        zoneRing:Hide()
         warningIcon:Hide()
     elseif zoneType == "yellow" then
-        -- Yellow border overlay
-        borderOverlay:SetColorTexture(1.0, 1.0, 0.0, 0.3)  -- Yellow with transparency
-        borderOverlay:Show()
+        zoneRing:SetVertexColor(1.0, 1.0, 0.0)
+        zoneRing:Show()
         warningIcon:Hide()
     elseif zoneType == "red" then
-        -- Red border overlay + warning icon
-        borderOverlay:SetColorTexture(1.0, 0.0, 0.0, 0.4)  -- Red with transparency
-        borderOverlay:Show()
+        zoneRing:SetVertexColor(1.0, 0.0, 0.0)
+        zoneRing:Show()
         warningIcon:Show()
     end
 end
@@ -101,6 +99,17 @@ end)
 MortalUIMinimapOverlays = {
     ApplyMinimapOverlay = ApplyMinimapOverlay
 }
+
+SLASH_MORTALMAPTEST1 = "/mwmaptest"
+SlashCmdList["MORTALMAPTEST"] = function(msg)
+    msg = strlower(strtrim(msg or ""))
+    if msg == "green" or msg == "yellow" or msg == "red" then
+        ApplyMinimapOverlay(msg)
+        print("|cff00FF00[MortalUI]|r map overlay test: " .. msg)
+    else
+        print("|cff00FF00[MortalUI]|r usage: /mwmaptest green|yellow|red")
+    end
+end
 
 -- Initialize on load
 Initialize()

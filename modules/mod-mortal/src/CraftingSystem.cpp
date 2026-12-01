@@ -56,7 +56,7 @@ void CraftingSystem::CalculateQuality(Player* player, uint32 recipeId, float& qu
 void CraftingSystem::ApplyDurabilityDecay(Player* player, Item* item)
 {
     if (!item) return;
-    uint32 maxDur = item->GetUInt32Value(ITEM_FIELD_MAX_DURABILITY);
+    uint32 maxDur = item->GetUInt32Value(ITEM_FIELD_MAXDURABILITY);
     uint32 curDur = item->GetUInt32Value(ITEM_FIELD_DURABILITY);
     if (maxDur > 0 && curDur > 0)
         item->SetUInt32Value(ITEM_FIELD_DURABILITY, curDur - 1);

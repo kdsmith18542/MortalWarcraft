@@ -175,7 +175,7 @@ func (h *Handlers) getMidnightHordeStatus() (models.MidnightHorde, error) {
 	return models.MidnightHorde{
 		IsActive:  isActive,
 		NextEvent: nextEvent,
-		Duration:  duration,
+		Duration:  int(duration),
 		ZoneList:  zoneList,
 	}, nil
 }

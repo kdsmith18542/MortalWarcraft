@@ -7,16 +7,24 @@
 ## Contents
 
 ### 1. TrinityCore Scripts
-**Location:** `trinitycore-scripts/`  
-**Source:** https://github.com/TrinityCore/TrinityCore  
-**Type:** ScriptedAI (C++ scripts compatible with AzerothCore)  
+**Location:** `trinitycore-scripts/`
+**Source:** https://github.com/TrinityCore/TrinityCore
+**Type:** ScriptedAI (C++ scripts compatible with AzerothCore)
 **Use:** Reference for NPC IDs, script patterns, AzerothCore-compatible implementations
 
 ### 2. CMaNGOS WotLK
-**Location:** `cmangos-wotlk/`  
-**Source:** https://github.com/cmangos/mangos-wotlk  
-**Type:** ScriptDevAI (CMaNGOS scripting framework)  
+**Location:** `cmangos-wotlk/`
+**Source:** https://github.com/cmangos/mangos-wotlk
+**Type:** ScriptDevAI (CMaNGOS scripting framework)
 **Use:** Historical reference, complete NPC definitions, original script implementations
+
+### 3. wowdev.wiki format pages
+**Location:** `wowdev/`
+**Source:** https://wowdev.wiki (fetched 2026-11-01)
+**Type:** MediaWiki page snapshots (HTML)
+**Use:** Offline client format reference: M2/M2.skin, WMO, M3, ADT v18 (WotLK), WDT, WDL,
+BLP, MPQ, DBC, common types and compressed quaternions. See `wowdev/README.md` for the
+file map and the version anchors (M2 v264, WMO v17) this project targets.
 
 ---
 

@@ -6,11 +6,27 @@ CREATE TABLE IF NOT EXISTS `character_mortal_skills` (
     PRIMARY KEY (`guid`, `skill_id`), INDEX `idx_guid_skill` (`guid`, `skill_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
+CREATE TABLE IF NOT EXISTS `character_mortal_progress` (
+    `guid` INT UNSIGNED NOT NULL PRIMARY KEY,
+    `starter_applied` TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    `attr_pool` INT UNSIGNED NOT NULL DEFAULT 0,
+    `last_level_rewarded` TINYINT UNSIGNED NOT NULL DEFAULT 1,
+    `warlord` TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    `guardian` TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    `explorer` TINYINT UNSIGNED NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
 CREATE TABLE IF NOT EXISTS `character_mortal_attributes` (
     `guid` INT UNSIGNED NOT NULL PRIMARY KEY,
     `strength` INT UNSIGNED NOT NULL DEFAULT 0, `agility` INT UNSIGNED NOT NULL DEFAULT 0,
     `stamina` INT UNSIGNED NOT NULL DEFAULT 0, `intellect` INT UNSIGNED NOT NULL DEFAULT 0,
     `spirit` INT UNSIGNED NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+CREATE TABLE IF NOT EXISTS `character_mortal_survival` (
+    `guid` INT UNSIGNED NOT NULL PRIMARY KEY,
+    `hunger` TINYINT UNSIGNED NOT NULL DEFAULT 100,
+    `last_update` INT UNSIGNED NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 CREATE TABLE IF NOT EXISTS `character_regional_bank` (

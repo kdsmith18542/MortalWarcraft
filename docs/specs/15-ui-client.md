@@ -331,12 +331,22 @@ Launcher enforces:
 # 12. DBC Modifications
 
 ### 12.1 TalentTab.dbc
-Replaced with:
-- Universal Mastery Trees  
-- 3 Tabs:
-  - Warlord  
-  - Guardian  
-  - Explorer  
+**Status: not patched — superseded by Lua UI (2026-11-02).**
+
+Original plan was to replace `TalentTab.dbc` with three universal tabs
+(Warlord / Guardian / Explorer). Implementation chose the cheaper, safer
+path instead:
+
+- The client's `TalentTab.dbc` stays untouched (vanilla data remains on disk).
+- The server grants zero talent points (`SetFreeTalentPoints(0)` on login;
+  `SetLevel` never calls `InitTalentForLevel`, verified in the pinned core).
+- MortalUI overrides `ToggleTalentFrame` and adds `/mastery`, `/mortal`, and
+  a **Mastery (N)** button in the Mortal character tab, so the trees open
+  from level 1 regardless of the vanilla level-10 talent gate.
+- Mastery trees are server state (`character_mortal_progress`), not DBC rows.
+
+No MPQ/DBC patch is required for talents. Revisit only if we want the
+vanilla talent frame itself to display Warlord/Guardian/Explorer tabs.
 
 ### 12.2 Item.dbc
 Modifications include:
@@ -364,19 +374,19 @@ This section provides a comprehensive mapping of all WoW 3.3.5a UI elements to M
 
 | WoW 3.3.5a UI Element | Original Function | Mortal Conversion | Implementation | Status |
 |------------------------|-------------------|-------------------|----------------|--------|
-| **Minimap** | Standard minimap with quest pins | Risk zone overlays, fog-of-war | `ui_map_pins.lua` | ✅ Designed |
+| **Minimap** | Standard minimap with quest pins | Risk zone overlays, fog-of-war | `ui_minimap_overlays.lua` | 🚧 Partial (risk tint) |
 | **World Map** | Full visibility, all POIs | Red Zone fog-of-war, conditional POI visibility | `ui_map_pins.lua`, `39-navigation-and-wayfinding.md` | ✅ Designed |
 | **Quest Log** | XP quest tracking | Task board UI, contract tracking | `76-dynamic-tasks-and-contracts-2-0-spec.md` | ✅ Designed |
-| **Character Panel** | Class-based stats, talents | Skill-based stats, mastery trees | `Mortal_Stats` addon, `84-mortal-core-stats-and-combat-model.md` | ✅ Designed |
+| **Character Panel** | Class-based stats, talents | Skill-based stats, mastery trees | `Mortal_Stats` addon, `84-mortal-core-stats-and-combat-model.md` | 🚧 Partial (Armory + Mortal tab) |
 | **Inventory** | Standard bags | Encumbrance display, weight tracking | `Bagnon` (wrapped), `ui_encumbrance_display.lua` | ✅ Designed |
 | **Action Bars** | Class spells/abilities | Skill-based abilities, build loadouts | `Bartender4` (wrapped), custom ability system | ✅ Designed |
 | **Spellbook** | Class spells | Skill abilities, ability library | Custom UI, `64-spell-and-ability-library.md` | ✅ Designed |
-| **Talent Panel** | Class talent trees | Mastery trees (Warlord/Guardian/Explorer) | Custom UI, `01-progression.md` | ✅ Designed |
+| **Talent Panel** | Class talent trees | Mastery trees (Warlord/Guardian/Explorer) | `ui_mastery.lua`, `01-progression.md` | ✅ Implemented (Lua, no DBC) |
 | **Equipment Manager** | Gear sets | Build loadouts (gear + runes) | Custom UI, `75-mortal-gear-and-runes-spec.md` | ✅ Designed |
 | **Quest Tracking** | Quest objectives | Task tracking, contract objectives | Task board UI | ✅ Designed |
 | **Calendar** | Event calendar | Event calendar (seasons, warfronts) | Standard calendar, `43-long-term-progression-and-seasons.md` | ✅ Designed |
 | **Achievement Panel** | Achievements | Mortal achievement system | Custom UI, `36-mortal-achievements-and-titles-core.md` | ✅ Designed |
-| **Dungeon Finder** | LFG tool | Public grouping, warfront signup | `18-lfg-warfront-ui.md` | ✅ Designed |
+| **Dungeon Finder** | LFG tool | Public grouping, warfront signup | `18-lfg-warfront-ui.md` | ✅ Designed (vanilla RDF intentionally unused) |
 | **Nameplates** | Standard nameplates | Mortal nameplates (criminal/outlaw indicators) | `Mortal_Nameplates` (forked), `ui_nameplate_driver.lua` | ✅ Designed |
 | **Tooltips** | Standard tooltips | Enhanced tooltips (risk zone, weight, etc.) | `Mortal_Tooltips` (wrapped), `ui_tooltip_injector.lua` | ✅ Designed |
 | **Chat System** | Standard chat channels | Mortal chat channels (Red Zone restrictions) | `85-mortal-chat-and-channels.md` | ✅ Designed |
@@ -397,7 +407,28 @@ This section provides a comprehensive mapping of all WoW 3.3.5a UI elements to M
 | **Warfront Signup UI** | Warfront entry interface | AIO UI, `18-lfg-warfront-ui.md` | ✅ Designed |
 | **Mortal Control Panel** | Admin/GM tools | AIO UI, `14-admin-tools.md` | ✅ Designed |
 
-## 13.3 UI Element Specifications
+## 13.3 Vanilla 3.3.5a Client Gates
+
+These are client-side or core-side level/account gates that exist before any
+Mortal UI runs. Each is either bypassed, irrelevant, or deliberately unused.
+
+| Gate | Vanilla rule | Mortal handling |
+|------|--------------|-----------------|
+| Talent frame / button | Appears at level 10; points granted from level 10 | Bypassed: `ToggleTalentFrame` override + `/mastery` + `/mortal` + Mortal-tab button work from level 1; server always grants 0 talent points |
+| Talent points from level-up | `GiveLevel` → `InitTalentForLevel` grants `level - 9` | Derived level uses `SetLevel` only, which never calls `InitTalentForLevel`; login path is zeroed after load |
+| Dungeon Finder (RDF) | Unlocks at level 15 | Intentionally unused; replaced by non-teleporting LFG boards (`18-lfg-warfront-ui.md`) |
+| Battleground brackets | 10–19, 20–29, … | Max derived level 25 → only the 10–19 and 20–29 brackets are reachable; warfronts are physical-entry |
+| Arena | Level 80 (WotLK) | Unreachable at max 25; arena infrastructure is reused by `34-mortal-arena-and-rating.md` |
+| Wintergrasp | Level 77+ | Unreachable at max 25; redesigned as the Mortal siege system (`95-wintergrasp-to-mortal-siege-adaptation.md`) |
+| Heroic dungeons | Level 80 | Unreachable at max 25; instances are remapped by Mortal tier (`33-instance-and-battleground-tier-mapping.md`) |
+| Flying / Cold Weather Flying | Level 77 + tome | Unreachable at max 25; no flying |
+| Mounts | Riding skill at 20/40/60/70 | Only the level-20 ground mount is reachable |
+| Glyph slots | Unlock at 15/30/50/70/80 | Only the first slot is reachable; glyphs are being converted to runes (`05-crafting.md`) |
+| Dual spec | Level 40, 1000g | Replaced by Mortal loadouts (`66-legacy-services-and-qol.md` §4.2) |
+| Death knight creation | Requires a level-55 character; starts at 55 | Server-side creation rule TBD; starter package treats DK like the other nine classes |
+| Heirlooms | Level 1–80 scaling gear | Converted to transmog appearances (`19-itemization.md` §3.7) |
+
+## 13.4 UI Element Specifications
 
 ### Minimap Enhancements
 
@@ -534,7 +565,7 @@ This section provides a comprehensive mapping of all WoW 3.3.5a UI elements to M
 
 **Implementation:** `85-mortal-chat-and-channels.md`
 
-## 13.4 UI Configuration Enforcement
+## 13.5 UI Configuration Enforcement
 
 **Required UI Elements (Cannot Disable):**
 - Nameplates (in Yellow/Red zones)
@@ -551,7 +582,7 @@ This section provides a comprehensive mapping of all WoW 3.3.5a UI elements to M
 
 **Implementation:** `config_enforcer.lua`
 
-## 13.5 Performance Optimization
+## 13.6 Performance Optimization
 
 **Red Zone Performance:**
 - Lower draw distance

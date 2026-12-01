@@ -45,8 +45,9 @@ local function CreateFactionButton(faction, index)
     status:SetTextColor(unpack(faction.color))
     
     btn:SetScript("OnClick", function()
-        -- Teleport to sanctum (would call server function)
-        SendChatMessage(".sanctum " .. faction.code, "GUILD")
+        -- No server handler for sanctum travel yet (spec 60, S1.5 scope);
+        -- keep the panel informational instead of whispering a dead command.
+        DEFAULT_CHAT_FRAME:AddMessage("Faction Sanctums unlock in Season 1.5. Your allegiance: " .. faction.name .. ".")
     end)
     
     return btn

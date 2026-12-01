@@ -8,6 +8,7 @@ interface Kill {
   killer_guild?: string
   victim_name: string
   victim_guild?: string
+  zone_id?: number
   zone_name?: string
   loot_value: number
   notoriety: number

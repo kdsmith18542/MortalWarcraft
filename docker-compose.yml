@@ -7,18 +7,18 @@ services:
     container_name: mortal-mysql
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-***REMOVED***}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
       MYSQL_DATABASE: azerothcore_auth
       TZ: UTC
     ports:
-      - "${MYSQL_PORT:-3306}:3306"
+      - "127.0.0.1:${MYSQL_PORT:-3306}:3306"
     volumes:
       - mysql_data:/var/lib/mysql
       - ./sql:/docker-entrypoint-initdb.d:ro
       - ./db_backup:/backup:ro
     command: --default-authentication-plugin=mysql_native_password --max_allowed_packet=64M --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-***REMOVED***}"]
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p\"$$MYSQL_ROOT_PASSWORD\""]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -41,7 +41,7 @@ services:
       mysql:
         condition: service_healthy
     environment:
-      AC_LOGIN_DATABASE_INFO: "mysql;3306;root;${MYSQL_ROOT_PASSWORD:-***REMOVED***};azerothcore_auth"
+      AC_LOGIN_DATABASE_INFO: "mysql;3306;root;${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env};azerothcore_auth"
       AC_LOGS_DIR: "/azerothcore/env/dist/logs"
     volumes:
       - ./azerothcore/env/dist/etc:/azerothcore/env/dist/etc:ro
@@ -74,9 +74,9 @@ services:
     environment:
       AC_DATA_DIR: "/azerothcore/env/dist/data"
       AC_LOGS_DIR: "/azerothcore/env/dist/logs"
-      AC_LOGIN_DATABASE_INFO: "mysql;3306;root;${MYSQL_ROOT_PASSWORD:-***REMOVED***};azerothcore_auth"
-      AC_WORLD_DATABASE_INFO: "mysql;3306;root;${MYSQL_ROOT_PASSWORD:-***REMOVED***};azerothcore_world"
-      AC_CHARACTER_DATABASE_INFO: "mysql;3306;root;${MYSQL_ROOT_PASSWORD:-***REMOVED***};azerothcore_characters"
+      AC_LOGIN_DATABASE_INFO: "mysql;3306;root;${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env};azerothcore_auth"
+      AC_WORLD_DATABASE_INFO: "mysql;3306;root;${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env};azerothcore_world"
+      AC_CHARACTER_DATABASE_INFO: "mysql;3306;root;${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env};azerothcore_characters"
     volumes:
       - ./azerothcore/env/dist/etc:/azerothcore/env/dist/etc:ro
       - ./azerothcore/env/dist/logs:/azerothcore/env/dist/logs
@@ -87,7 +87,7 @@ services:
       - mortal-network
     ports:
       - "${WORLDSERVER_PORT:-8085}:8085"
-      - "${SOAP_PORT:-7878}:7878"
+      - "127.0.0.1:${SOAP_PORT:-7878}:7878"
 
   # Webportal Backend (Go)
   webportal-backend:
@@ -103,16 +103,16 @@ services:
       DB_HOST: mysql
       DB_PORT: 3306
       DB_USER: root
-      DB_PASS: ${MYSQL_ROOT_PASSWORD:-***REMOVED***}
+      DB_PASS: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
       DB_NAME: azerothcore_world
       PORT: ${WEBPORTAL_BACKEND_PORT:-8080}
-      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
     volumes:
       - ./webportal/backend:/app:ro
     networks:
       - mortal-network
     ports:
-      - "${WEBPORTAL_BACKEND_PORT:-8080}:8080"
+      - "127.0.0.1:${WEBPORTAL_BACKEND_PORT:-8080}:8080"
 
   # Webportal Frontend (React/Node)
   webportal-frontend:
@@ -131,7 +131,7 @@ services:
     networks:
       - mortal-network
     ports:
-      - "${WEBPORTAL_FRONTEND_PORT:-3000}:3000"
+      - "127.0.0.1:${WEBPORTAL_FRONTEND_PORT:-3000}:3000"
 
 volumes:
   mysql_data:

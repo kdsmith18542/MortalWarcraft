@@ -1,9 +1,12 @@
 #include "MortalLevel.h"
 #include "MortalCombatSkills.h"
+#include "MortalMastery.h"
+#include "MortalStats.h"
 #include "ScriptMgr.h"
 #include "Chat.h"
 #include "ObjectMgr.h"
 #include "WorldSession.h"
+#include "World.h"
 #include <unordered_map>
 
 static std::unordered_map<uint32, uint32> s_playerDerivedLevels;
@@ -57,6 +60,17 @@ void MortalLevel::OverridePlayerLevel(Player* player)
         derivedLevel = MAX_MORTAL_LEVEL;
 
     player->SetLevel(derivedLevel);
+
+    // Vanilla weapon/defense skills still drive hit and mitigation math, but
+    // their gain is disabled (SkillGain.Weapon/Defense = 0). Keep their max
+    // values in step with the derived level and, when AlwaysMaxWeaponSkill is
+    // on, fill them so high derived levels do not miss everything.
+    player->UpdateSkillsForLevel();
+    if (sWorld->getBoolConfig(CONFIG_ALWAYS_MAXSKILL))
+        player->UpdateSkillsToMaxSkillsForLevel();
+
+    // Recompute derived stats so weapon-skill AP tracks the new max.
+    MortalStats::Apply(player);
 }
 
 void MortalLevel::OnSkillGain(Player* player, uint32 skillId, uint32 newValue)
@@ -68,6 +82,7 @@ void MortalLevel::OnSkillGain(Player* player, uint32 skillId, uint32 newValue)
     {
         s_playerDerivedLevels[player->GetGUID().GetCounter()] = newLevel;
         OverridePlayerLevel(player);
+        MortalMastery::OnDerivedLevelUp(player, oldLevel, newLevel);
         SendLevelUpdate(player);
     }
 }
@@ -85,5 +100,5 @@ uint32 MortalLevel::CalculateDerivedLevel(uint32 totalSkillPoints)
 void MortalLevel::SendLevelUpdate(Player* player)
 {
     uint32 level = GetDerivedLevel(player);
-    ChatHandler(player->GetSession()).SendSysMessage(player->GetSession()->GetAcoreString(LANG_LEVEL_UP));
+    ChatHandler(player->GetSession()).SendSysMessage(player->GetSession()->GetAcoreString(LANG_YOURS_LEVEL_UP));
 }

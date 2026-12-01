@@ -3,7 +3,7 @@
 ## Server Specifications
 - **IP**: 209.208.28.192
 - **Username**: root
-- **Password**: ***REMOVED***
+- **Password**: set `MW_GPU_PASS` (rotate the old value; it is public in git history)
 - **CPU**: 28 vCPU
 - **RAM**: 240 GB
 - **Disk**: 2400 GB
@@ -137,7 +137,7 @@ The GPU server setup is optimized for maximum build speed:
 
 ```bash
 # On local server
-mysqldump -u root -p***REMOVED*** --all-databases > db_backup/all_databases.sql
+mysqldump -u root -p"${MYSQL_ROOT_PASSWORD}" --all-databases > db_backup/all_databases.sql
 ```
 
 ### Import to GPU Server
@@ -151,7 +151,7 @@ docker-compose up -d mysql
 docker-compose exec mysql mysqladmin ping -h localhost -u root -p
 
 # Import database
-docker-compose exec -T mysql mysql -u root -p***REMOVED*** < db_backup/all_databases.sql
+docker-compose exec -T mysql mysql -u root -p"${MYSQL_ROOT_PASSWORD}" < db_backup/all_databases.sql
 ```
 
 ## Monitoring

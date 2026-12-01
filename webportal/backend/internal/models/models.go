@@ -41,7 +41,14 @@ type Kill struct {
 	Notoriety    int       `json:"notoriety"`
 	IsZerg       bool      `json:"is_zerg"`
 	KillTime     time.Time `json:"kill_time"`
-	Items        []KillItem `json:"items,omitempty"`
+	Items        []KillItem        `json:"items,omitempty"`
+	Participants []KillParticipant `json:"participants,omitempty"`
+}
+
+type KillParticipant struct {
+	Name     string `json:"name"`
+	IsKiller bool   `json:"is_killer"`
+	Damage   int    `json:"damage"`
 }
 
 type KillItem struct {
@@ -128,14 +135,14 @@ type Blueprint struct {
 
 // World Event Models
 type WorldBoss struct {
-	BossID    int       `json:"boss_id"`
-	BossName  string   `json:"boss_name"`
-	ZoneID    int       `json:"zone_id"`
-	ZoneName  string   `json:"zone_name"`
-	Location  string   `json:"location"`
-	IsActive  bool      `json:"is_active"`
-	LastSpawn time.Time `json:"last_spawn,omitempty"`
-	NextSpawn time.Time `json:"next_spawn,omitempty"`
+	ID         int       `json:"boss_id"`
+	Name       string    `json:"boss_name"`
+	ZoneID     int       `json:"zone_id"`
+	ZoneName   string    `json:"zone_name"`
+	Location   string    `json:"location"`
+	IsActive   bool      `json:"is_active"`
+	LastKilled time.Time `json:"last_killed,omitempty"`
+	NextSpawn  time.Time `json:"next_spawn,omitempty"`
 }
 
 type MidnightHorde struct {
@@ -143,6 +150,7 @@ type MidnightHorde struct {
 	NextEvent   time.Time `json:"next_event"`
 	LastEvent   time.Time `json:"last_event,omitempty"`
 	Duration    int       `json:"duration"` // Minutes
+	ZoneList    string    `json:"zone_list,omitempty"`
 }
 
 // Dashboard Models

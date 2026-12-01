@@ -5,7 +5,6 @@ import (
 	"mortal-atlas-api/internal/models"
 	"net/http"
 	"strconv"
-	"time"
 
 	"github.com/gin-gonic/gin"
 )

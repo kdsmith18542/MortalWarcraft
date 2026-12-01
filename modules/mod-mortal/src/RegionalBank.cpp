@@ -40,7 +40,7 @@ bool RegionalBank::WithdrawItem(Player* player, uint32 zoneId, uint8 slot, uint3
         uint8 bankSlot = fields[0].Get<uint8>();
         if (bankSlot != slot) continue;
         uint32 itemEntry = fields[2].Get<uint32>();
-        uint32 storedCount = fields[1].Get<uint32>();
+        uint32 storedCount = fields[3].Get<uint32>();
         if (count > storedCount) count = storedCount;
 
         ItemPosCountVec dest;
@@ -65,7 +65,7 @@ uint32 RegionalBank::GetItemCount(Player* player, uint32 zoneId, uint8 slot)
     CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_MORTAL_REGIONAL_BANK);
     stmt->SetData(0, guid); stmt->SetData(1, zone);
     PreparedQueryResult result = CharacterDatabase.Query(stmt);
-    if (result) do { Field* fields = result->Fetch(); if (fields[0].Get<uint8>() == slot) return fields[1].Get<uint32>(); } while (result->NextRow());
+    if (result) do { Field* fields = result->Fetch(); if (fields[0].Get<uint8>() == slot) return fields[3].Get<uint32>(); } while (result->NextRow());
     return 0;
 }
 

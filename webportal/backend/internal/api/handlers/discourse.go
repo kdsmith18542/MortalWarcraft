@@ -1,10 +1,7 @@
 package handlers
 
 import (
-	"crypto/hmac"
-	"crypto/sha256"
 	"database/sql"
-	"encoding/hex"
 	"fmt"
 	"mortal-atlas-api/internal/util"
 	"net/http"
@@ -126,49 +123,9 @@ func (h *Handlers) DiscourseSSO(c *gin.Context) {
 	c.Redirect(http.StatusFound, redirectURL)
 }
 
-// DiscourseSync - Sync user data with Discourse (webhook from Discourse)
+// DiscourseSync is disabled until it is implemented as a signed Discourse
+// webhook. A user JWT must never be accepted as authority to change Atlas
+// roles, because that would allow self-promotion.
 func (h *Handlers) DiscourseSync(c *gin.Context) {
-	userID, exists := c.Get("user_id")
-	if !exists {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Not authenticated"})
-		return
-	}
-
-	var req struct {
-		DiscourseUserID int    `json:"discourse_user_id"`
-		Email           string `json:"email"`
-		Username        string `json:"username"`
-		Admin           bool   `json:"admin"`
-		Moderator       bool   `json:"moderator"`
-	}
-
-	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
-		return
-	}
-
-	// Update user role based on Discourse status
-	newRole := "user"
-	if req.Admin {
-		newRole = "admin"
-	} else if req.Moderator {
-		newRole = "moderator"
-	}
-
-	// Update atlas_users if email matches
-	_, err := h.db.Exec(
-		"UPDATE atlas_users SET role = ? WHERE id = ? AND email = ?",
-		newRole, userID, req.Email,
-	)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to sync user"})
-		return
-	}
-
-	c.JSON(http.StatusOK, gin.H{
-		"message": "User synced successfully",
-		"user_id": userID,
-		"role":    newRole,
-	})
+	c.JSON(http.StatusNotImplemented, gin.H{"error": "Discourse role sync is not implemented"})
 }
-

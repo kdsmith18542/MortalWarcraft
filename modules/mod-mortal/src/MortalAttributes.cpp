@@ -1,4 +1,5 @@
 #include "MortalAttributes.h"
+#include "MortalLevel.h"
 #include "Player.h"
 #include "DatabaseEnv.h"
 #include "ObjectMgr.h"
@@ -49,6 +50,11 @@ void MortalAttributes::EnforceAttributeCaps(Player* player)
         it->second.spirit -= std::min(it->second.spirit, GetTotalAttributes(player) - MAX_ATTRIBUTE_TOTAL);
 }
 
+bool MortalAttributes::IsLoaded(Player* player)
+{
+    return s_playerAttributes.find(player->GetGUID().GetCounter()) != s_playerAttributes.end();
+}
+
 uint32 MortalAttributes::GetTotalAttributes(Player* player)
 {
     auto it = s_playerAttributes.find(player->GetGUID().GetCounter());
@@ -90,7 +96,10 @@ void MortalAttributes::SetAttributePoints(Player* player, uint32 statType, uint3
 
 void MortalAttributes::ModifyAttributePoints(Player* player, uint32 statType, int32 delta)
 {
-    SetAttributePoints(player, statType, GetAttributePoints(player, statType) + delta);
+    int64 newValue = int64(GetAttributePoints(player, statType)) + delta;
+    if (newValue < 0)
+        newValue = 0;
+    SetAttributePoints(player, statType, uint32(newValue));
 }
 
 void MortalAttributes::SaveAttributes(Player* player)

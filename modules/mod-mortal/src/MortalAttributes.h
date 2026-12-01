@@ -14,6 +14,7 @@ public:
     static bool ValidateAttributes(Player* player);
     static void EnforceAttributeCaps(Player* player);
 
+    static bool IsLoaded(Player* player);
     static uint32 GetTotalAttributes(Player* player);
     static uint32 GetAttributePoints(Player* player, uint32 statType);
     static bool CanIncreaseAttribute(Player* player, uint32 statType, uint32 amount);

@@ -29,7 +29,7 @@ export default function Market() {
   const [arbitrage, setArbitrage] = useState<ArbitrageOpportunity[]>([])
   const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
-  const [selectedZone, setSelectedZone] = useState('')
+  const [selectedZone] = useState('')
   const [activeTab, setActiveTab] = useState<'items' | 'arbitrage'>('items')
 
   useEffect(() => {

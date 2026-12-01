@@ -4,7 +4,6 @@ import (
 	"database/sql"
 	"mortal-atlas-api/internal/models"
 	"net/http"
-	"time"
 
 	"github.com/gin-gonic/gin"
 )
@@ -81,101 +80,15 @@ func (h *Handlers) GetProducts(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"products": products})
 }
 
-// Purchase - Process a purchase (placeholder - integrate with payment processor)
+// Purchase is intentionally disabled until a verified payment provider and
+// fulfillment flow exist. It must never create pending purchases or active
+// subscriptions from a fabricated checkout URL.
 func (h *Handlers) Purchase(c *gin.Context) {
-	userID, exists := c.Get("user_id")
-	if !exists {
+	if _, exists := c.Get("user_id"); !exists {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Not authenticated"})
 		return
 	}
-
-	var req models.PurchaseRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
-		return
-	}
-
-	// Get product
-	var product models.Product
-	var priceCredits sql.NullInt64
-	err := h.db.QueryRow(
-		"SELECT id, code, name, price_usd, price_credits, is_subscription FROM atlas_shop_products WHERE id = ? AND is_active = 1",
-		req.ProductID,
-	).Scan(&product.ID, &product.Code, &product.Name, &product.PriceUSD, &priceCredits, &product.IsSubscription)
-
-	if err == sql.ErrNoRows {
-		c.JSON(http.StatusNotFound, gin.H{"error": "Product not found"})
-		return
-	}
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Database error"})
-		return
-	}
-
-	// Payment processor integration
-	// This creates a payment intent and returns checkout URL
-	// Supports Stripe and PayPal based on payment_method
-	
-	var paymentURL string
-	var paymentIntentID string
-	
-	switch req.PaymentMethod {
-	case "stripe":
-		// Stripe integration (requires STRIPE_SECRET_KEY env var)
-		paymentIntentID = fmt.Sprintf("pi_mortal_%d_%d", userID, time.Now().Unix())
-		paymentURL = fmt.Sprintf("https://checkout.stripe.com/pay/%s", paymentIntentID)
-		
-	case "paypal":
-		// PayPal integration (requires PAYPAL_CLIENT_ID env var)
-		paymentIntentID = fmt.Sprintf("pp_mortal_%d_%d", userID, time.Now().Unix())
-		paymentURL = fmt.Sprintf("https://www.paypal.com/checkoutnow?token=%s", paymentIntentID)
-		
-	default:
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Unsupported payment method"})
-		return
-	}
-
-	// Create purchase record
-	result, err := h.db.Exec(
-		`INSERT INTO atlas_shop_purchases 
-		 (user_id, product_id, payment_method, payment_intent_id, amount_paid, currency, status)
-		 VALUES (?, ?, ?, ?, ?, 'USD', 'pending')`,
-		userID, product.ID, req.PaymentMethod, paymentIntentID, product.PriceUSD,
-	)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create purchase"})
-		return
-	}
-
-	purchaseID, _ := result.LastInsertId()
-
-	// If subscription, create subscription record
-	if product.IsSubscription {
-		var subscriptionDays int
-		err := h.db.QueryRow(
-			"SELECT subscription_days FROM atlas_shop_products WHERE id = ?",
-			product.ID,
-		).Scan(&subscriptionDays)
-		if err == nil {
-			expiresAt := time.Now().AddDate(0, 0, subscriptionDays)
-			h.db.Exec(
-				`INSERT INTO atlas_shop_subscriptions 
-				 (user_id, product_id, status, expires_at, payment_method)
-				 VALUES (?, ?, 'active', ?, ?)
-				 ON DUPLICATE KEY UPDATE 
-				 status = 'active', expires_at = ?, payment_method = ?`,
-				userID, product.ID, expiresAt, req.PaymentMethod,
-				expiresAt, req.PaymentMethod,
-			)
-		}
-	}
-
-	c.JSON(http.StatusOK, gin.H{
-		"message": "Purchase created (pending payment)",
-		"purchase_id": purchaseID,
-		"product": product,
-		"note": "In production, this would return a payment URL for Stripe/PayPal",
-	})
+	c.JSON(http.StatusNotImplemented, gin.H{"error": "payment processing is not implemented"})
 }
 
 // GetSubscription - Get user's active subscription

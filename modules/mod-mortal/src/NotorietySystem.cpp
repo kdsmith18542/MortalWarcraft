@@ -74,7 +74,7 @@ void NotorietySystem::SaveNotoriety(Player* player)
     if (it == s_notorietyData.end()) return;
     CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_INS_OR_UPD_MORTAL_NOTORIETY);
     stmt->SetData(0, guid); stmt->SetData(1, it->second.notoriety);
-    stmt->SetData(2, it->second.lastUpdated); stmt->SetData(3, 0); stmt->SetData(4, it->second.lastUpdated);
+    stmt->SetData(2, it->second.lastUpdated);
     CharacterDatabase.Execute(stmt);
 }
 
@@ -101,6 +101,7 @@ void NotorietySystem::ApplyCriminalFlag(Player* player, uint32 durationMs)
     uint32 guid = player->GetGUID().GetCounter();
     uint32 until = time(nullptr) + (durationMs / 1000);
     s_notorietyData[guid].criminalUntil = until;
+    player->SetPvP(true);
     CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_REP_MORTAL_CRIMINAL_FLAG);
     stmt->SetData(0, guid); stmt->SetData(1, until);
     CharacterDatabase.Execute(stmt);

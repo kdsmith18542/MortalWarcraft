@@ -5,9 +5,9 @@
 
 set -e
 
-SERVER_IP="209.208.28.192"
-SERVER_USER="root"
-SERVER_PASS="***REMOVED***"
+SERVER_IP="${MW_GPU_HOST:-209.208.28.192}"
+SERVER_USER="${MW_GPU_USER:-root}"
+SERVER_PASS="${MW_GPU_PASS:?set MW_GPU_PASS (the old password is public in git history and must be rotated)}"
 REMOTE_DIR="/opt/mortal-warcraft"
 LOCAL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
@@ -117,7 +117,7 @@ sshpass -p "${SERVER_PASS}" ssh -o StrictHostKeyChecking=no "${SERVER_USER}@${SE
     if [ ! -f .env ]; then
         cat > .env << 'EOF'
 # MySQL Configuration
-MYSQL_ROOT_PASSWORD=***REMOVED***
+MYSQL_ROOT_PASSWORD=${MW_DB_ROOT_PASS:?set MW_DB_ROOT_PASS}
 MYSQL_PORT=3306
 
 # Server Ports

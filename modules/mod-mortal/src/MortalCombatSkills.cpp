@@ -3,8 +3,11 @@
 #include "Player.h"
 #include "DatabaseEnv.h"
 #include "ObjectMgr.h"
+#include "Creature.h"
+#include "Item.h"
 #include "WorldSession.h"
 #include <unordered_map>
+#include <ctime>
 
 struct SkillEntry
 {
@@ -19,6 +22,8 @@ static const uint32 s_skillMaxValues[MORTAL_SKILL_COUNT] =
 {
     100, 100, 100, 100, 100, 100, 100, 100, 100, 100,
     100, 100, 100, 100, 100, 100, 100, 100, 100, 100,
+    100, 100, 100, 100, 100, 100, 100, 100, 100, 100,
+    100, 100,
 };
 
 void MortalCombatSkills::Load()
@@ -86,29 +91,34 @@ void MortalCombatSkills::OnCombatKill(Player* player, Unit* victim)
     if (!victim || !victim->IsCreature())
         return;
 
-    uint32 skillGain = victim->getLevel() > player->GetLevel() ? 2 : 1;
+    uint32 skillGain = victim->GetLevel() > player->GetLevel() ? 2 : 1;
 
-    uint32 weaponSkill = MORTAL_SKILL_SWORDS;
-    if (Item* mainHand = player->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND))
-    {
-        switch (mainHand->GetTemplate()->SubClass)
-        {
-            case ITEM_SUBCLASS_WEAPON_SWORD:    weaponSkill = MORTAL_SKILL_SWORDS; break;
-            case ITEM_SUBCLASS_WEAPON_AXE:      weaponSkill = MORTAL_SKILL_AXES; break;
-            case ITEM_SUBCLASS_WEAPON_MACE:     weaponSkill = MORTAL_SKILL_MACES; break;
-            case ITEM_SUBCLASS_WEAPON_POLEARM:  weaponSkill = MORTAL_SKILL_SPEARS; break;
-            case ITEM_SUBCLASS_WEAPON_BOW:      weaponSkill = MORTAL_SKILL_BOWS; break;
-            case ITEM_SUBCLASS_WEAPON_CROSSBOW: weaponSkill = MORTAL_SKILL_CROSSBOWS; break;
-        }
-    }
-
-    GainSkill(player, weaponSkill, skillGain);
-    GainSkill(player, MORTAL_SKILL_DEFENSE, skillGain / 2);
+    // Collapse vanilla weapon subclasses into the four Mortal weapon
+    // masteries. Wands/fishing poles/misc give no weapon skill (casters gain
+    // a magic skill from the spell hook instead).
+    uint32 weaponSkill = GetActiveWeaponSkill(player, false);
+    if (weaponSkill < MORTAL_SKILL_COUNT)
+        GainSkill(player, weaponSkill, skillGain);
+    // Half rate, rounded up so every kill still grants at least 1 Defense.
+    GainSkill(player, MORTAL_SKILL_DEFENSE, (skillGain + 1) / 2);
 }
 
 void MortalCombatSkills::OnWeaponSwing(Player* player, uint32 weaponSkillId)
 {
     GainSkill(player, weaponSkillId, 1);
+}
+
+static std::unordered_map<uint32, uint32> s_lastDefenseGain;
+
+void MortalCombatSkills::OnMeleeDamageTaken(Player* player)
+{
+    uint32 guid = player->GetGUID().GetCounter();
+    uint32 now = uint32(time(nullptr));
+    auto it = s_lastDefenseGain.find(guid);
+    if (it != s_lastDefenseGain.end() && now - it->second < 2)
+        return;
+    s_lastDefenseGain[guid] = now;
+    GainSkill(player, MORTAL_SKILL_DEFENSE, 1);
 }
 
 void MortalCombatSkills::OnDamageTaken(Player* player, uint32 amount)
@@ -129,6 +139,38 @@ void MortalCombatSkills::OnSpellCastSuccess(Player* player, uint32 spellSchool)
         default: return;
     }
     GainSkill(player, magicSkillId, 1);
+}
+
+void MortalCombatSkills::OnVanillaGatheringSkill(Player* player, uint32 vanillaSkillId, uint32 gain)
+{
+    if (gain == 0)
+        return;
+
+    bool mapped = false;
+    switch (vanillaSkillId)
+    {
+        case SKILL_MINING:     GainSkill(player, MORTAL_SKILL_MINING, gain); mapped = true; break;
+        case SKILL_HERBALISM:  GainSkill(player, MORTAL_SKILL_HERBALISM, gain); mapped = true; break;
+        case SKILL_SKINNING:   GainSkill(player, MORTAL_SKILL_SKINNING, gain); mapped = true; break;
+        case SKILL_FISHING:    GainSkill(player, MORTAL_SKILL_FISHING, gain); mapped = true; break;
+        default: break;
+    }
+    if (mapped)
+        GainSkill(player, MORTAL_SKILL_MATERIAL_LORE, 1);
+}
+
+void MortalCombatSkills::OnVanillaCraftingSkill(Player* player, uint32 vanillaSkillId, uint32 gain)
+{
+    if (gain == 0)
+        return;
+
+    switch (vanillaSkillId)
+    {
+        case SKILL_BLACKSMITHING:  GainSkill(player, MORTAL_SKILL_BLACKSMITHING, gain); break;
+        case SKILL_LEATHERWORKING: GainSkill(player, MORTAL_SKILL_LEATHERWORKING, gain); break;
+        case SKILL_ALCHEMY:        GainSkill(player, MORTAL_SKILL_ALCHEMY, gain); break;
+        default: break;
+    }
 }
 
 uint32 MortalCombatSkills::GetMaxSkillValue(uint32 skillId)
@@ -175,4 +217,61 @@ void MortalCombatSkills::LoadSkillsFromDB(Player* player)
     for (uint32 i = 0; i < MORTAL_SKILL_COUNT; ++i)
         if (s_playerSkills[guid].find(i) == s_playerSkills[guid].end())
             s_playerSkills[guid][i] = { 0, s_skillMaxValues[i], 0 };
+}
+
+uint32 MortalCombatSkills::GetWeaponSkillForSubclass(uint32 subclass)
+{
+    switch (subclass)
+    {
+        case ITEM_SUBCLASS_WEAPON_SWORD:
+        case ITEM_SUBCLASS_WEAPON_SWORD2:
+        case ITEM_SUBCLASS_WEAPON_DAGGER:
+        case ITEM_SUBCLASS_WEAPON_FIST:
+            return MORTAL_SKILL_SWORDS;
+        case ITEM_SUBCLASS_WEAPON_AXE:
+        case ITEM_SUBCLASS_WEAPON_AXE2:
+            return MORTAL_SKILL_AXES;
+        case ITEM_SUBCLASS_WEAPON_MACE:
+        case ITEM_SUBCLASS_WEAPON_MACE2:
+            return MORTAL_SKILL_MACES;
+        case ITEM_SUBCLASS_WEAPON_POLEARM:
+        case ITEM_SUBCLASS_WEAPON_SPEAR:
+        case ITEM_SUBCLASS_WEAPON_STAFF:
+            return MORTAL_SKILL_SPEARS;
+        case ITEM_SUBCLASS_WEAPON_BOW:
+        case ITEM_SUBCLASS_WEAPON_THROWN:
+            return MORTAL_SKILL_BOWS;
+        case ITEM_SUBCLASS_WEAPON_CROSSBOW:
+        case ITEM_SUBCLASS_WEAPON_GUN:
+            return MORTAL_SKILL_CROSSBOWS;
+        default:
+            return MORTAL_SKILL_COUNT;
+    }
+}
+
+uint32 MortalCombatSkills::GetActiveWeaponSkill(Player* player, bool ranged)
+{
+    uint16 slot = ranged ? EQUIPMENT_SLOT_RANGED : EQUIPMENT_SLOT_MAINHAND;
+    if (Item* item = player->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
+        return GetWeaponSkillForSubclass(item->GetTemplate()->SubClass);
+    return MORTAL_SKILL_COUNT;
+}
+
+static std::unordered_map<uint32, uint32> s_lastEncumbranceGain;
+
+void MortalCombatSkills::OnItemLooted(Player* player, Item* item)
+{
+    if (item && item->GetEntry() == 900000)
+    {
+        GainSkill(player, MORTAL_SKILL_LUMBERJACKING, 1);
+        GainSkill(player, MORTAL_SKILL_MATERIAL_LORE, 1);
+    }
+
+    uint32 guid = player->GetGUID().GetCounter();
+    uint32 now = uint32(time(nullptr));
+    auto it = s_lastEncumbranceGain.find(guid);
+    if (it != s_lastEncumbranceGain.end() && now - it->second < 2)
+        return;
+    s_lastEncumbranceGain[guid] = now;
+    GainSkill(player, MORTAL_SKILL_ENCUMBRANCE, 1);
 }

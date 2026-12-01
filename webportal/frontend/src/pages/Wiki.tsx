@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import apiClient from '../lib/apiClient'
 
 interface WikiPage {
@@ -25,7 +25,6 @@ interface WikiPageListResponse {
 
 export default function Wiki() {
   const { slug } = useParams()
-  const [searchParams, setSearchParams] = useSearchParams()
   const [pages, setPages] = useState<WikiPage[]>([])
   const [selectedPage, setSelectedPage] = useState<WikiPage | null>(null)
   const [loading, setLoading] = useState(true)

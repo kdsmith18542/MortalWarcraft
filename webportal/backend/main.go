@@ -13,6 +13,9 @@ import (
 func main() {
 	// Load configuration
 	cfg := config.Load()
+	if cfg.JWT.Secret == "" || cfg.JWT.Secret == "change-me-in-production" {
+		log.Fatal("JWT_SECRET must be set to a non-default value")
+	}
 
 	// Initialize database connection
 	db, err := database.Connect(cfg.Database)

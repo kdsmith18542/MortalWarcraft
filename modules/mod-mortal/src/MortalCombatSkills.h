@@ -5,7 +5,7 @@
 #include "Player.h"
 #include "DatabaseEnv.h"
 
-#define MORTAL_SKILL_COUNT 20
+#define MORTAL_SKILL_COUNT 32
 
 enum MortalSkillId
 {
@@ -29,6 +29,18 @@ enum MortalSkillId
     MORTAL_SKILL_FISHING       = 17,
     MORTAL_SKILL_STEALTH       = 18,
     MORTAL_SKILL_LOCKPICKING   = 19,
+    MORTAL_SKILL_BLACKSMITHING = 20,
+    MORTAL_SKILL_LEATHERWORKING= 21,
+    MORTAL_SKILL_ALCHEMY       = 22,
+    MORTAL_SKILL_CARPENTRY     = 23,
+    MORTAL_SKILL_MATERIAL_LORE = 24,
+    MORTAL_SKILL_PICKPOCKET    = 25,
+    MORTAL_SKILL_RIDING        = 26,
+    MORTAL_SKILL_ENCUMBRANCE   = 27,
+    MORTAL_SKILL_ARMOR_CLOTH   = 28,
+    MORTAL_SKILL_ARMOR_LEATHER = 29,
+    MORTAL_SKILL_ARMOR_MAIL    = 30,
+    MORTAL_SKILL_ARMOR_PLATE   = 31,
 };
 
 class MortalCombatSkills
@@ -40,13 +52,19 @@ public:
     static void OnLogin(Player* player);
 
     static uint32 GetSkillValue(Player* player, uint32 skillId);
+    static uint32 GetWeaponSkillForSubclass(uint32 subclass);
+    static uint32 GetActiveWeaponSkill(Player* player, bool ranged);
     static void SetSkillValue(Player* player, uint32 skillId, uint32 value);
     static void GainSkill(Player* player, uint32 skillId, uint32 amount);
 
     static void OnCombatKill(Player* player, Unit* victim);
     static void OnWeaponSwing(Player* player, uint32 weaponSkillId);
     static void OnDamageTaken(Player* player, uint32 amount);
+    static void OnMeleeDamageTaken(Player* player);
     static void OnSpellCastSuccess(Player* player, uint32 spellSchool);
+    static void OnVanillaGatheringSkill(Player* player, uint32 vanillaSkillId, uint32 gain);
+    static void OnVanillaCraftingSkill(Player* player, uint32 vanillaSkillId, uint32 gain);
+    static void OnItemLooted(Player* player, Item* item);
 
     static uint32 GetMaxSkillValue(uint32 skillId);
 

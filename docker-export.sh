@@ -16,7 +16,7 @@ echo ""
 mkdir -p "${OUTPUT_DIR}"
 
 echo "📦 Step 1: Exporting databases..."
-mysqldump -u root -p***REMOVED*** --all-databases > "${OUTPUT_DIR}/all_databases_${TIMESTAMP}.sql"
+mysqldump -u root -p"${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD}" --all-databases > "${OUTPUT_DIR}/all_databases_${TIMESTAMP}.sql"
 echo "✅ Database export complete"
 
 echo ""
@@ -39,7 +39,7 @@ echo ""
 echo "📝 Step 3: Creating .env.example..."
 cat > "${OUTPUT_DIR}/.env.example" << 'EOF'
 # MySQL Configuration
-MYSQL_ROOT_PASSWORD=***REMOVED***
+MYSQL_ROOT_PASSWORD=change-me
 MYSQL_PORT=3306
 
 # Server Ports

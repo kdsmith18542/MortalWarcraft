@@ -380,6 +380,11 @@ Complete zone risk tier mapping for all WoW 3.3.5a zones. This mapping is based 
 | Ironforge | Alliance Capital | N/A | **Green** | Safe capital |
 | Eversong Woods | Horde Starting | 1-10 | **Green** | Safe starting zone |
 | Ghostlands | Contested | 10-20 | **Yellow** | Mid-risk zone |
+| Tirisfal Glades | Horde Starting | 1-10 | **Green** | Safe starting zone |
+| Silverpine Forest | Contested | 10-20 | **Yellow** | Mid-risk zone |
+| Alterac Mountains | Contested | 30-40 | **Yellow** | Mid-risk zone |
+| Undercity | Horde Capital | N/A | **Green** | Safe capital |
+| Silvermoon City | Horde Capital | N/A | **Green** | Safe capital |
 
 ## 5.2 Kalimdor
 
@@ -417,6 +422,10 @@ Complete zone risk tier mapping for all WoW 3.3.5a zones. This mapping is based 
 | Shadowmoon Valley | Contested | 67-70 | **Red** | High-risk zone (Doomwalker world boss) |
 | Terokkar Forest | Contested | 62-65 | **Yellow** | Mid-risk zone |
 | Shattrath City | Neutral Capital | N/A | **Green** | Safe capital |
+| Azuremyst Isle | Alliance Starting | 1-10 | **Green** | Safe starting zone |
+| Bloodmyst Isle | Contested | 10-20 | **Yellow** | Mid-risk zone |
+| The Exodar | Alliance Capital | N/A | **Green** | Safe capital |
+| Isle of Quel'Danas | Contested | 70-80 | **Yellow** | Red pocket at the Sunwell |
 
 ## 5.4 Northrend (Wrath of the Lich King)
 
@@ -433,12 +442,13 @@ Complete zone risk tier mapping for all WoW 3.3.5a zones. This mapping is based 
 | Crystalsong Forest | Contested | 77-80 | **Green** | Safe zone (Dalaran) |
 | Wintergrasp | PvP Zone | 77-80 | **Red** | World PvP zone (siege warfare) |
 | Dalaran | Neutral Capital | N/A | **Green** | Safe capital |
+| Hrothgar's Landing | Contested | 77-80 | **Yellow** | Mid-risk zone |
 
 ## 5.5 Zone Risk Tier Summary
 
 **Green Zones (Safe):**
-- All starting zones (Elwynn Forest, Dun Morogh, Teldrassil, Durotar, Mulgore, Eversong Woods)
-- All capital cities (Stormwind, Ironforge, Darnassus, Orgrimmar, Thunder Bluff, Shattrath, Dalaran)
+- All starting zones (Elwynn Forest, Dun Morogh, Teldrassil, Durotar, Mulgore, Eversong Woods, Tirisfal Glades, Azuremyst Isle)
+- All capital cities (Stormwind, Ironforge, Darnassus, Orgrimmar, Thunder Bluff, Undercity, Silvermoon, The Exodar, Shattrath, Dalaran)
 - Loch Modan (safe training zone)
 - Crystalsong Forest (Dalaran protection)
 

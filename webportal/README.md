@@ -58,27 +58,29 @@ FRONTEND_URL=http://localhost:3000
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
 ## Features
 
-### Implemented
-- ✅ Project structure
-- ✅ Basic routing
-- ✅ Layout and navigation
-- ✅ Dashboard placeholder
-- ✅ API structure (handlers stubbed)
+### Buildable now
+- Backend compiles and passes `go test ./...`.
+- JWT register/login/refresh/me routes.
+- Dashboard, territory, siege, killboard, market, wiki, character, event, and shop read handlers.
+- React routing, layout, dashboard, killboard, map, market, wiki, profile, and shop screens.
+- Frontend production build succeeds.
+- Frontend container serves the SPA and proxies `/api` to the backend container.
 
-### To Implement
-- [ ] Authentication (JWT)
-- [ ] Killboard (ZKillboard clone)
-- [ ] Interactive map with territory overlays
-- [ ] Market tracker (EVE Central clone)
-- [ ] Character profiles
-- [ ] Shop (monetization)
-- [ ] Discourse SSO integration
+### Not production-ready
+- [ ] Real telemetry and database coverage for killboard, market, territory, sieges, and events.
+- [ ] Authentication hardening, rate limits, token revocation, and account-to-game linking.
+- [ ] Market sales history and verified prices.
+- [ ] Admin tooling and authorization.
+- [ ] Payment processing and fulfillment. `POST /api/v1/shop/purchase` returns `501` intentionally.
+- [ ] Discourse role sync. `POST /api/v1/discourse/sync` returns `501` until it is a signed webhook.
+- [ ] Chronicle Realm API and roadmap pages.
+- [ ] Deployment, monitoring, backups, and staging verification.
 
 ## API Endpoints
 
@@ -86,9 +88,24 @@ See `docs/WEBPORTAL_SPEC_THE_ATLAS.md` for full API specification.
 
 ## Development
 
-Backend runs on port 8080, frontend on port 3000. Frontend proxies `/api` requests to backend.
+Backend runs on port 8080, frontend on port 3000. Vite proxies `/api` requests to the backend during development.
+
+```bash
+# backend
+cd backend
+go test ./...
+go run .
+
+# frontend
+cd frontend
+npm ci
+npm run build
+npm run dev
+```
 
 ## Status
 
-**Current:** Scaffold complete, ready for feature implementation.
+**Current:** Buildable scaffold, not production-ready. The shop purchase and
+Discourse role-sync write paths are disabled until their security and
+fulfillment requirements are implemented.
 

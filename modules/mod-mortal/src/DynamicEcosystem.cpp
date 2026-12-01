@@ -1,4 +1,5 @@
 #include "DynamicEcosystem.h"
+#include "Log.h"
 #include "Creature.h"
 #include "Map.h"
 #include "DatabaseEnv.h"

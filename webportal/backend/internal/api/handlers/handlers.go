@@ -3,7 +3,6 @@ package handlers
 import (
 	"database/sql"
 	"mortal-atlas-api/internal/config"
-	"github.com/gin-gonic/gin"
 )
 
 type Handlers struct {

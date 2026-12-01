@@ -7,7 +7,8 @@
 
 local EncumbranceFrame = CreateFrame("Frame", "MortalUIEncumbrance", UIParent)
 EncumbranceFrame:SetSize(150, 30)
-EncumbranceFrame:SetPoint("TOP", UIParent, "TOP", 0, -50)
+EncumbranceFrame:SetPoint("BOTTOMRIGHT", MainMenuBarBackpackButton, "TOPRIGHT", 0, 6)
+EncumbranceFrame:Hide()
 EncumbranceFrame:SetBackdrop({
     bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
     edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
@@ -25,6 +26,7 @@ WeightText:SetText("Weight: 0 / 100")
 
 -- Update encumbrance (called from server)
 local function UpdateEncumbrance(currentWeight, maxWeight, isOverloaded)
+    EncumbranceFrame:Show()
     local percentage = (currentWeight / maxWeight) * 100
     local color = "FFFFFF"
     
@@ -57,7 +59,7 @@ if MortalPacketHandler then
     MortalPacketHandler:RegisterHandler(MortalPacketHandler.PACKET_TYPES.ENCUMBRANCE, OnEncumbrancePacket)
 end
 
--- Export
+-- Export (frame stays hidden until the first server packet arrives)
 MortalUIEncumbrance = {
     UpdateEncumbrance = UpdateEncumbrance
 }
