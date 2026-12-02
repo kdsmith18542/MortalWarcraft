@@ -131,10 +131,13 @@ Expected for Haldanyr: STR 5, AGI 3, STA 7, INT 5, SPI 2.
   `CHAT_MSG_ADDON` without a Windows-client crash test.
 - Visual: Stormwind world map shows the auction-house coin and inn fork/knife pins
   in the Trade District; `sent 4 map pins to Pincheck` in Server.log.
-- Client release 1.2.2 (addon + patch-M-1.1.0) remains live and stable with this
-  server build. The embedded HandyNotes stub logs a non-fatal Lua load error
-  (`HandyNotes` is a number) — cosmetic; the direct `ui_map_pins.lua` renderer
-  does not use it. Removing the embedded HandyNotes TOC line avoids the error.
+- Client release 1.2.3 (addon 1.2.3 + patch-M-1.1.0) is live and stable with this
+  server build. The broken embedded HandyNotes load was removed from
+  `MortalUI.toc` (the minimal LibStub returns a version number, so indexing it as
+  a library errored). Verified with the launcher: `1.2.2 installed · 1.2.3
+  available` → `installed 73 files (MortalUI 1.2.3)` → `1.2.3 installed · patch
+  current`. The 1.2.2 manifest is kept at `/tmp/latest.json.1.2.2-backup` on the
+  dedi.
 
 ## 3. Mastery
 
