@@ -148,7 +148,7 @@ void MortalMapPois::SendPins(Player* player)
 
         float x = poi.x;
         float y = poi.y;
-        Map2ZoneCoordinates(x, y, poi.wmaId); // 0..100 client map coords
+        Map2ZoneCoordinates(x, y, poi.zoneId); // 0..100 client map coords
         if (x < 0.0f || x > 100.0f || y < 0.0f || y > 100.0f)
         {
             LOG_DEBUG("module", "mod-mortal: POI {} has no map bounds", poi.code);

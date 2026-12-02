@@ -94,7 +94,7 @@ Expected for Haldanyr: STR 5, AGI 3, STA 7, INT 5, SPI 2.
 | Zone signage | PASS — "MID-RISK ZONE / Entering: Badlands" with loot rules; zone name resolved from the numeric server field |
 | Risk banner | PASS — shows once per transition and is suppressed when the detailed signage is present (no more 2s re-show/toast spam) |
 | Crime/status panel | PASS for data path; only appears while notoriety/flag/bounty > 0 |
-| World-map POI / risk layer | **NOT IMPLEMENTED** — no Mortal pins or risk tint on the world map (see §9) |
+| World-map POI pins | PASS (live 2026-12-02) — 4 POIs sent; Stormwind map shows the auction-house coin and inn fork/knife pins in the Trade District; `/mwpin` renders test pins; see §11 |
 
 ## 10. Release 1.2.2 / patch-M-1.1.0 (published 2026-12-01)
 
@@ -106,9 +106,35 @@ Expected for Haldanyr: STR 5, AGI 3, STA 7, INT 5, SPI 2.
   `--mmo-patch-install`: 73 files, `patch current` afterwards, installed
   `patch-M.MPQ` sha matches, extracted Spell.dbc has 49856 rows with 17/17
   customs, 32747 at 10s CD / 30 yd, 90024 as all-stats −35%.
-- World-map POI pins: server feed + coordinates + Lua verified; on-client
-  RENDER still to be confirmed on a free display (pins degrade to invisible
-  if the renderer has an issue — no errors either way).
+- World-map POI pins: server feed, coordinates, packet path and on-client render
+  verified live 2026-12-02 (see §11): `sent 4 map pins`, Stormwind shows the
+  auction coin + inn fork/knife pins; client stable.
+
+## 11. Mortal module + world-map pins live (verified 2026-12-02)
+
+- The live worldserver had been running a **dynamic** mod-mortal `.so` that the
+  binary never loaded (no module loader linked; `worldserver` Nov 14). Server-side
+  Mortal systems (hunger, `.mw` commands, POIs, auras) were therefore absent even
+  though the client addon was installed. Rebuilt `worldserver` with
+  `-DMODULES=static` (scripts stay dynamic) and redeployed; boot now logs the
+  `mod-mortal: ... loaded` systems and `.mw pins` answers
+  `Map POIs loaded: 4. Pins re-sent for zone 1519.`
+- `MortalMapPois::SendPins` called `Map2ZoneCoordinates(x, y, poi.wmaId)`, but
+  `sWorldMapAreaStore` is keyed by **area_id** (`WorldMapAreaEntry::area_id`, the
+  `n` field), not the DBC record id. Passing `wmaId` (301) made the lookup fail and
+  every pin log `no map bounds`. Fixed to `poi.zoneId` (1519/1637); all 4 POIs
+  convert inside 0..100 and are sent.
+- Addon transport: sending the payload with `CHAT_MSG_ADDON` crashed the 3.3.5a
+  client at world load (ERROR #134, reproduced with the addon disabled). Sending a
+  `CHAT_MSG_WHISPER` with `LANG_ADDON` is stable and the client still dispatches it
+  as an addon message; MortalUI 1.2.2 renders the pins. Do not switch back to
+  `CHAT_MSG_ADDON` without a Windows-client crash test.
+- Visual: Stormwind world map shows the auction-house coin and inn fork/knife pins
+  in the Trade District; `sent 4 map pins to Pincheck` in Server.log.
+- Client release 1.2.2 (addon + patch-M-1.1.0) remains live and stable with this
+  server build. The embedded HandyNotes stub logs a non-fatal Lua load error
+  (`HandyNotes` is a number) — cosmetic; the direct `ui_map_pins.lua` renderer
+  does not use it. Removing the embedded HandyNotes TOC line avoids the error.
 
 ## 3. Mastery
 
@@ -200,16 +226,14 @@ Expected for Haldanyr: STR 5, AGI 3, STA 7, INT 5, SPI 2.
   ("Interrupt", 100 yd, no cooldown), so ship the server DBC and client MPQ together.
   The local server DBC now carries the reskin, so §2b can be exercised locally.
 - Level-up broadcast fix (proper `PSendSysMessage` args), the survival aura wiring and
-  MortalUI 1.2.1 are local/staged only; the live worldserver still runs the previous build.
-  Verified locally: "Haldanyr level up you to (2)".
+  MortalUI 1.2.2 are now live with the static mod-mortal build (§11); verified in-client.
+  The live module also logs "Pincheck level up you to (1)" on login.
 - Custom 900xx spells are wired for hunger (90020–90025), encumbrance (90030–90034)
   and crime (90040) as of 2026-11-30. Brace 90010, Rift 900100 and tracking
   90050–90052 are defined but still unused (Brace is deprecated by the current kit)
-- World-map POI/risk layer is not implemented: `mortal_map_pois` is seeded
-  (`sql/86_navigation_pois.sql`) but no server code reads it, no `MAP_PINS` packet is
-  ever sent, and `ui_map_pins.lua` expects a `HandyNotes.plugins[type].db` the embedded
-  HandyNotes never creates. The minimap risk ring and zone signage are the only working
-  map layers. Do not mark world-map pins as a pass.
+- World-map POI pins are implemented and live (§11); the world-map **risk tint** is
+  still not implemented. The minimap risk ring and zone signage are working map
+  layers.
 - 14 legacy root files (`MortalUI_StatsOverlay.lua`, `MortalUI_MapPins.lua`, …) and
   `MortalUI.xml` are **not loaded** — they need Ace3/AIO and retail APIs. Edit
   `modules/*.lua` only; `embeds.xml` is the load list.
