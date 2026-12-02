@@ -96,6 +96,20 @@ Expected for Haldanyr: STR 5, AGI 3, STA 7, INT 5, SPI 2.
 | Crime/status panel | PASS for data path; only appears while notoriety/flag/bounty > 0 |
 | World-map POI / risk layer | **NOT IMPLEMENTED** — no Mortal pins or risk tint on the world map (see §9) |
 
+## 10. Release 1.2.2 / patch-M-1.1.0 (published 2026-12-01)
+
+- Live manifest `downloads/mmo/latest.json` flipped 1.1.9 → 1.2.2
+  (MortalUI 1.2.1→1.2.2, patch-M-1.0.4 → patch-M-1.1.0). Previous manifest
+  kept at `/tmp/latest.json.1.1.9-backup` on the dedi; flip back by copying
+  it over latest.json if a rollback is ever needed.
+- Verified end to end against the LIVE manifest with the launcher's own
+  `--mmo-patch-install`: 73 files, `patch current` afterwards, installed
+  `patch-M.MPQ` sha matches, extracted Spell.dbc has 49856 rows with 17/17
+  customs, 32747 at 10s CD / 30 yd, 90024 as all-stats −35%.
+- World-map POI pins: server feed + coordinates + Lua verified; on-client
+  RENDER still to be confirmed on a free display (pins degrade to invisible
+  if the renderer has an issue — no errors either way).
+
 ## 3. Mastery
 
 | Check | Expected | Where |
