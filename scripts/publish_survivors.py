@@ -14,7 +14,12 @@ Usage:
     publish_survivors.py <binary> <version> --out DIR [--notes TEXT]
                          [--part-size BYTES] [--base-url URL]
                          [--full-url URL] [--target linux-x86_64]
-                         [--glibc 2.39]
+                         [--glibc 2.39] [--suffix windows]
+
+--suffix keeps another platform's release beside the Linux one: parts go to
+<out>/<version>-<suffix>/ and the manifest is written as latest-<suffix>.json.
+For a Windows build also pass --target windows-x86_64 --glibc "" and a
+--full-url for the .exe.
 """
 import argparse
 import datetime
@@ -42,12 +47,14 @@ def main() -> int:
     ap.add_argument("--full-url", default=DEFAULT_FULL_URL)
     ap.add_argument("--target", default="linux-x86_64")
     ap.add_argument("--glibc", default="2.39")
+    ap.add_argument("--suffix", default="")
     args = ap.parse_args()
 
     if not args.binary.is_file():
         return ap.error(f"binary not found: {args.binary}")
 
-    release = args.out / args.version
+    tag = f"{args.version}-{args.suffix}" if args.suffix else args.version
+    release = args.out / tag
     release.mkdir(parents=True, exist_ok=True)
 
     data = args.binary.read_bytes()
@@ -57,7 +64,7 @@ def main() -> int:
         name = f"part-{i // args.part_size:03d}.bin"
         (release / name).write_bytes(chunk)
         parts.append({
-            "url": f"{args.base_url}/{args.version}/{name}",
+            "url": f"{args.base_url}/{tag}/{name}",
             "size": len(chunk),
             "sha256": sha256(chunk),
         })
@@ -67,14 +74,15 @@ def main() -> int:
         "version": args.version,
         "notes": args.notes,
         "target": args.target,
-        "glibc": args.glibc,
+        **({"glibc": args.glibc} if args.glibc else {}),
         "built": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "size": len(data),
         "sha256": sha256(data),
         "url": args.full_url,
         "parts": parts,
     }
-    (args.out / "latest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    manifest_name = f"latest-{args.suffix}.json" if args.suffix else "latest.json"
+    (args.out / manifest_name).write_text(json.dumps(manifest, indent=2) + "\n")
     print(f"release {args.version}: {len(data)} bytes in {len(parts)} parts")
     print(f"sha256: {manifest['sha256']}")
     return 0

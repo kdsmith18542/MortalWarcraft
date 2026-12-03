@@ -117,6 +117,7 @@ pub fn launch_survivors(settings: &Settings) -> Result<Child> {
         .with_context(|| format!("launch {}", bin.display()))
 }
 
+#[cfg(target_os = "linux")]
 fn find_in_path(name: &str) -> Option<PathBuf> {
     let path = std::env::var_os("PATH")?;
     std::env::split_paths(&path)

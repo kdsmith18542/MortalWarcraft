@@ -14,9 +14,21 @@ pub struct Part {
     pub sha256: String,
 }
 
+/// The build target this launcher runs on, as it appears in a manifest's `target` field.
+pub fn host_target() -> &'static str {
+    if cfg!(windows) {
+        "windows-x86_64"
+    } else {
+        "linux-x86_64"
+    }
+}
+
 #[derive(Clone, Debug, Deserialize)]
 pub struct Manifest {
     pub version: String,
+    /// Absent on older manifests; when present it must match this machine.
+    #[serde(default)]
+    pub target: String,
     #[serde(default)]
     pub notes: String,
     #[serde(default)]
@@ -37,6 +49,13 @@ pub fn fetch(manifest_url: &str) -> Result<Manifest> {
         .with_context(|| format!("GET {manifest_url}"))?
         .into_json()
         .context("parse manifest")?;
+    if !manifest.target.is_empty() && manifest.target != host_target() {
+        bail!(
+            "manifest is for {}, this launcher runs on {}",
+            manifest.target,
+            host_target()
+        );
+    }
     if manifest.parts.is_empty() {
         bail!("manifest has no parts");
     }

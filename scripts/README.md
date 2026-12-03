@@ -50,3 +50,19 @@ Utility scripts for setup, installation, and maintenance.
 - Database scripts require MySQL credentials
 - Addon pack requires external addons to be downloaded first
 
+
+## Windows releases (CI build, manual publish)
+
+The Linux binaries are built on the dedi; Windows ones come from GitHub Actions
+(`azeroth-survivors-re/.github/workflows/windows-build.yml`,
+`.github/workflows/launcher-windows.yml`). Publishing stays manual:
+
+1. Download the workflow artifact (exe, `.sha256`, `build-info.json`) and compare the sha256.
+2. `publish_survivors.py <exe> <version> --out DIR --suffix windows --target windows-x86_64 --glibc "" --full-url https://downloads.mortalwarcraft.cc/downloads/dev/warcraft-survivors-windows-x86_64.exe`
+   and `publish_launcher.py <exe> <version> --out DIR --suffix windows`.
+   Parts go to `<version>-windows/`, manifests to `latest-windows.json`, so the Linux release is untouched.
+3. Upload parts, the full `.exe` under `downloads/dev/`, then the manifests last
+   (`mw/survivors/latest-windows.json`, `mw/launcher/latest-windows.json`).
+4. The site shows its Windows buttons automatically once those manifests exist; the Windows
+   launcher reads the `-windows` manifests by default and refuses a manifest whose `target`
+   is not `windows-x86_64`.

@@ -33,7 +33,19 @@ struct App {
 
 impl App {
     fn new(cc: &eframe::CreationContext<'_>) -> Self {
-        cc.egui_ctx.set_visuals(egui::Visuals::dark());
+        let mut visuals = egui::Visuals::dark();
+        // Mortal theme: obsidian panels, gold accents (mirrors the Atlas/site).
+        visuals.panel_fill = egui::Color32::from_rgb(10, 10, 15);
+        visuals.window_fill = egui::Color32::from_rgb(16, 16, 24);
+        visuals.faint_bg_color = egui::Color32::from_rgb(21, 21, 31);
+        visuals.extreme_bg_color = egui::Color32::from_rgb(7, 7, 12);
+        visuals.widgets.noninteractive.bg_fill = egui::Color32::from_rgb(21, 21, 31);
+        visuals.widgets.inactive.bg_fill = egui::Color32::from_rgb(26, 26, 38);
+        visuals.widgets.hovered.bg_fill = egui::Color32::from_rgb(38, 32, 22);
+        visuals.widgets.active.bg_fill = egui::Color32::from_rgb(58, 44, 20);
+        visuals.selection.bg_fill = egui::Color32::from_rgb(90, 68, 28);
+        visuals.hyperlink_color = egui::Color32::from_rgb(232, 182, 76);
+        cc.egui_ctx.set_visuals(visuals);
         Self {
             settings: Settings::load(),
             status: "Ready.".into(),
@@ -414,19 +426,34 @@ impl App {
     ) {
         egui::Frame::group(ui.style())
             .inner_margin(egui::Margin::same(14))
+            .fill(egui::Color32::from_rgb(18, 18, 27))
+            .stroke(egui::Stroke::new(
+                1.0,
+                egui::Color32::from_rgb(58, 48, 28),
+            ))
+            .corner_radius(egui::CornerRadius::same(10))
             .show(ui, |ui| {
                 ui.horizontal(|ui| {
-                    ui.heading(title);
+                    ui.heading(
+                        egui::RichText::new(title)
+                            .color(egui::Color32::from_rgb(232, 222, 192))
+                            .size(16.0)
+                            .strong(),
+                    );
                     let (text, color) = if detected {
-                        ("ready", egui::Color32::from_rgb(114, 213, 114))
+                        ("● ready", egui::Color32::from_rgb(114, 213, 114))
                     } else {
-                        ("not configured", egui::Color32::from_rgb(255, 123, 114))
+                        ("○ not configured", egui::Color32::from_rgb(255, 123, 114))
                     };
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         ui.colored_label(color, text);
                     });
                 });
-                ui.small(subtitle);
+                ui.label(
+                    egui::RichText::new(subtitle)
+                        .color(egui::Color32::from_rgb(140, 140, 155))
+                        .small(),
+                );
                 ui.add_space(8.0);
                 body(ui);
             });
@@ -458,16 +485,31 @@ impl eframe::App for App {
         });
 
         egui::CentralPanel::default().show(ctx, |ui| {
-            ui.heading("MORTAL WARCRAFT");
-            ui.label("One launcher for the 3.3.5a realm and Survivors of Azeroth.");
-            ui.add_space(10.0);
+            ui.horizontal(|ui| {
+                ui.heading(
+                    egui::RichText::new("MORTAL WARCRAFT")
+                        .color(egui::Color32::from_rgb(232, 182, 76))
+                        .size(22.0)
+                        .strong(),
+                );
+            });
+            ui.label(
+                egui::RichText::new(
+                    "One launcher for the 3.3.5a realm, Chronicle Realm, and Survivors of Azeroth.",
+                )
+                .color(egui::Color32::from_rgb(156, 163, 175))
+                .small(),
+            );
+            ui.add_space(4.0);
+            ui.separator();
+            ui.add_space(6.0);
             egui::ScrollArea::vertical().show(ui, |ui| {
                 let client = self.settings.mmo_path();
                 let mmo_ready = client.as_ref().map(|p| has_client(p)).unwrap_or(false);
                 Self::game_card(
                     ui,
                     "Mortal Warcraft Realm",
-                    "3.3.5a client · realmlist · launch",
+                    "Hardcore 3.3.5a · realmlist · patch · launch",
                     mmo_ready,
                     |ui| {
                         Self::path_row(ui, "Client folder", &mut self.settings.mmo_client);

@@ -31,7 +31,28 @@ fn default_mmo_manifest() -> String {
 }
 
 fn default_launcher_manifest() -> String {
-    "https://mortalwarcraft.cc/mw/launcher/latest.json".into()
+    if cfg!(windows) {
+        "https://mortalwarcraft.cc/mw/launcher/latest-windows.json".into()
+    } else {
+        "https://mortalwarcraft.cc/mw/launcher/latest.json".into()
+    }
+}
+
+fn default_survivors_manifest() -> String {
+    if cfg!(windows) {
+        "https://mortalwarcraft.cc/mw/survivors/latest-windows.json".into()
+    } else {
+        "https://mortalwarcraft.cc/mw/survivors/latest.json".into()
+    }
+}
+
+/// File name of the Survivors binary on this OS.
+fn survivors_exe() -> &'static str {
+    if cfg!(windows) {
+        "warcraft-survivors.exe"
+    } else {
+        "warcraft-survivors"
+    }
 }
 
 fn default_true() -> bool {
@@ -51,7 +72,7 @@ impl Default for Settings {
             survivors_state: std::env::var("BENILLA_HOME")
                 .unwrap_or_else(|_| home.join(".mortal-warcraft").display().to_string()),
             relay: "relay.mortalwarcraft.cc:7070".into(),
-            manifest: "https://mortalwarcraft.cc/mw/survivors/latest.json".into(),
+            manifest: default_survivors_manifest(),
             launcher_manifest: default_launcher_manifest(),
             api_base: default_api(),
             sync_saves: true,
@@ -69,10 +90,21 @@ impl Settings {
 
     pub fn load() -> Self {
         let path = Self::path();
-        std::fs::read_to_string(&path)
+        let mut settings: Self = std::fs::read_to_string(&path)
             .ok()
             .and_then(|text| toml::from_str(&text).ok())
-            .unwrap_or_default()
+            .unwrap_or_default();
+        // A config carried over from a Linux install points at the Linux manifests; the
+        // launcher would refuse them (wrong target), so move such entries to this OS's default.
+        if cfg!(windows) {
+            if settings.manifest.ends_with("/mw/survivors/latest.json") {
+                settings.manifest = default_survivors_manifest();
+            }
+            if settings.launcher_manifest.ends_with("/mw/launcher/latest.json") {
+                settings.launcher_manifest = default_launcher_manifest();
+            }
+        }
+        settings
     }
 
     pub fn save(&self) -> anyhow::Result<()> {
@@ -142,17 +174,15 @@ fn detect_survivors() -> String {
     }
     let mut candidates = Vec::new();
     if let Some(data) = dirs::data_dir() {
-        candidates.push(data.join("mortalwarcraft/survivors/warcraft-survivors"));
+        candidates.push(data.join("mortalwarcraft/survivors").join(survivors_exe()));
     }
     if let Ok(exe) = std::env::current_exe() {
         if let Some(dir) = exe.parent() {
-            candidates.push(dir.join("warcraft-survivors"));
-            candidates.push(dir.join("../azeroth-survivors-re/target/play/warcraft-survivors"));
+            candidates.push(dir.join(survivors_exe()));
+            candidates.push(dir.join("../azeroth-survivors-re/target/play").join(survivors_exe()));
         }
     }
-    candidates.push(PathBuf::from(
-        "src/azeroth-survivors-re/target/play/warcraft-survivors",
-    ));
+    candidates.push(PathBuf::from("src/azeroth-survivors-re/target/play").join(survivors_exe()));
     for p in candidates {
         if p.is_file() {
             return p.display().to_string();

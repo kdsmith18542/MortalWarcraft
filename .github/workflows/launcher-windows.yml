@@ -1,0 +1,58 @@
+# Windows build of the unified Mortal Warcraft launcher (mortal-launcher.exe).
+#
+# Runs on every change under unified-launcher/ (compile + tests on Windows, so a Linux-only
+# assumption is caught) and uploads the exe + sha256 as an artifact. Publishing is separate:
+# download the artifact and run scripts/publish_launcher.py with `--suffix windows`, which writes
+# latest-windows.json next to the Linux manifest.
+name: launcher-windows
+on:
+  workflow_dispatch:
+  push:
+    paths: ["unified-launcher/**", ".github/workflows/launcher-windows.yml"]
+    tags: ["launcher-v*"]
+  pull_request:
+    paths: ["unified-launcher/**", ".github/workflows/launcher-windows.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: launcher-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: unified-launcher
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          submodules: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: unified-launcher
+      - name: Test
+        run: cargo test --locked
+      - name: Build
+        run: cargo build --release --locked
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          Copy-Item target/release/mortal-launcher.exe out/mortal-launcher-windows-x86_64.exe
+          $hash = (Get-FileHash out/mortal-launcher-windows-x86_64.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  mortal-launcher-windows-x86_64.exe" | Out-File -Encoding ascii out/mortal-launcher-windows-x86_64.exe.sha256
+          Get-Content out/mortal-launcher-windows-x86_64.exe.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mortal-launcher-windows-x86_64
+          path: unified-launcher/out/*
+          if-no-files-found: error
+          retention-days: 30
