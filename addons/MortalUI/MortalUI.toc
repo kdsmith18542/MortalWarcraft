@@ -2,7 +2,7 @@
 ## Title: MortalUI
 ## Notes: Meta-addon for Mortal Warcraft Overhaul
 ## Author: Mortal Warcraft Team
-## Version: 1.2.3
+## Version: 1.2.4
 
 Libs\LibStub\LibStub.lua
 #Embedded\HandyNotes\HandyNotes.lua

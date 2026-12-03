@@ -131,13 +131,16 @@ Expected for Haldanyr: STR 5, AGI 3, STA 7, INT 5, SPI 2.
   `CHAT_MSG_ADDON` without a Windows-client crash test.
 - Visual: Stormwind world map shows the auction-house coin and inn fork/knife pins
   in the Trade District; `sent 4 map pins to Pincheck` in Server.log.
-- Client release 1.2.3 (addon 1.2.3 + patch-M-1.1.0) is live and stable with this
-  server build. The broken embedded HandyNotes load was removed from
-  `MortalUI.toc` (the minimal LibStub returns a version number, so indexing it as
-  a library errored). Verified with the launcher: `1.2.2 installed · 1.2.3
-  available` → `installed 73 files (MortalUI 1.2.3)` → `1.2.3 installed · patch
-  current`. The 1.2.2 manifest is kept at `/tmp/latest.json.1.2.2-backup` on the
-  dedi.
+- Client release 1.2.4 (addon 1.2.4 + patch-M-1.1.0) is live and stable. 1.2.3
+  removed the broken embedded HandyNotes load (the minimal LibStub returns a
+  version number, so indexing it as a library errored). 1.2.4 fixed the
+  build-preset dropdown: `UIDropDownMenu_SetWidth` concatenates
+  `frame:GetName().."Middle"`, so the nameless `UIDropDownMenuTemplate` frame
+  errored at Blizzard `UIDropDownMenu.lua:836`; it now has the global name
+  `MortalUIBuildPresetType`. Launcher path verified: `1.2.3 installed · 1.2.4
+  available` → `installed 73 files (MortalUI 1.2.4)` → `1.2.4 installed · patch
+  current`; the 1.2.4 client loads in world with no new FrameXML error. Previous
+  manifests are kept under `/tmp` on the dedi.
 
 ## 3. Mastery
 

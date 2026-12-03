@@ -131,7 +131,7 @@ nameEditBox:SetSize(200, 30)
 nameEditBox:SetPoint("TOP", 0, -35)
 nameEditBox:SetAutoFocus(false)
 
-local typeDropdown = CreateFrame("Frame", nil, saveFrame, "UIDropDownMenuTemplate")
+local typeDropdown = CreateFrame("Frame", "MortalUIBuildPresetType", saveFrame, "UIDropDownMenuTemplate")
 typeDropdown:SetPoint("TOP", 0, -70)
 UIDropDownMenu_SetWidth(typeDropdown, 200)
 UIDropDownMenu_SetText(typeDropdown, "Select Type")
