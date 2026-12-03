@@ -64,23 +64,50 @@ if CharacterFrameTab4 then CharacterFrameTab4:Hide() end
 if SkillFrame then SkillFrame:Hide() end
 
 local Page = CreateFrame("Frame", "MortalUIProgression", CharacterFrame)
-Page:SetPoint("TOPLEFT", CharacterFrame, "TOPLEFT", 8, -64)
-Page:SetPoint("BOTTOMRIGHT", CharacterFrame, "BOTTOMRIGHT", -8, 78)
-Page:SetBackdrop({
-    bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
-    tile = true,
-    tileSize = 16,
-})
-Page:SetBackdropColor(0.008, 0.01, 0.018, 0.98)
+-- CharacterFrame is 384 units wide but the stock art stops ~32 units short of that (its hit rect
+-- is inset on the right), so the page is inset to match instead of spilling past the frame.
+Page:SetPoint("TOPLEFT", CharacterFrame, "TOPLEFT", 14, -64)
+Page:SetPoint("BOTTOMRIGHT", CharacterFrame, "BOTTOMRIGHT", -34, 78)
+if MortalUITheme then
+    MortalUITheme.ApplyPanel(Page, { alpha = 0.98 })
+else
+    Page:SetBackdrop({
+        bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
+        tile = true,
+        tileSize = 16,
+    })
+    Page:SetBackdropColor(0.008, 0.01, 0.018, 0.98)
+end
 Page:SetID(5)
 Page:Hide()
+
+-- The title bar / portrait ring art belongs to the Armory sub-frame, so on this tab the portrait,
+-- name and close button would float over the bare game world. Draw a header strip *behind* them
+-- (a frame one level below CharacterFrame draws under the frame's own textures).
+local Header = CreateFrame("Frame", nil, CharacterFrame)
+Header:SetFrameLevel(math.max(0, CharacterFrame:GetFrameLevel() - 1))
+Header:SetPoint("TOPLEFT", CharacterFrame, "TOPLEFT", 14, -16)
+Header:SetPoint("BOTTOMRIGHT", Page, "TOPRIGHT", 0, -4)
+if MortalUITheme then
+    MortalUITheme.ApplyPanel(Header, { alpha = 0.98 })
+else
+    Header:SetBackdrop({
+        bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
+        tile = true,
+        tileSize = 16,
+    })
+    Header:SetBackdropColor(0.008, 0.01, 0.018, 0.98)
+end
+Header:Hide()
+Page:HookScript("OnShow", function() Header:Show() end)
+Page:HookScript("OnHide", function() Header:Hide() end)
 if not tContains(CHARACTERFRAME_SUBFRAMES, "MortalUIProgression") then
     table.insert(CHARACTERFRAME_SUBFRAMES, "MortalUIProgression")
 end
 
 local title = Page:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
 title:SetPoint("TOPLEFT", Page, "TOPLEFT", 16, -14)
-title:SetText("Mortal Skills & Stats")
+title:SetText("|cFFE8B64CMortal Skills & Stats|r")
 
 local masteryBtn = CreateFrame("Button", nil, Page, "UIPanelButtonTemplate")
 masteryBtn:SetSize(110, 20)
@@ -93,8 +120,8 @@ end)
 local search = CreateFrame("EditBox", "MortalUISkillSearch", Page)
 search:SetAutoFocus(false)
 search:SetHeight(20)
-search:SetPoint("TOPLEFT", Page, "TOPLEFT", 16, -40)
-search:SetPoint("TOPRIGHT", Page, "TOPRIGHT", -30, -40)
+search:SetPoint("TOPLEFT", Page, "TOPLEFT", 12, -40)
+search:SetPoint("TOPRIGHT", Page, "TOPRIGHT", -28, -40)
 search:SetFontObject(GameFontNormal)
 search:SetTextInsets(6, 6, 0, 0)
 search:SetBackdrop({
@@ -107,13 +134,24 @@ search:SetBackdrop({
 })
 search:SetBackdropColor(0, 0, 0, 0.75)
 search:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+search:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+
+-- An empty bordered box gives no hint that it filters the skill list below.
+local searchHint = search:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+searchHint:SetPoint("LEFT", search, "LEFT", 8, 0)
+searchHint:SetText("Search skills...")
+local function UpdateSearchHint()
+    if search:HasFocus() or (search:GetText() or "") ~= "" then searchHint:Hide() else searchHint:Show() end
+end
+search:SetScript("OnEditFocusGained", UpdateSearchHint)
+search:SetScript("OnEditFocusLost", UpdateSearchHint)
 
 local scroll = CreateFrame("ScrollFrame", "MortalUISkillScroll", Page, "UIPanelScrollFrameTemplate")
-scroll:SetPoint("TOPLEFT", Page, "TOPLEFT", 16, -66)
-scroll:SetPoint("BOTTOMRIGHT", Page, "BOTTOMRIGHT", -30, 12)
+scroll:SetPoint("TOPLEFT", Page, "TOPLEFT", 12, -66)
+scroll:SetPoint("BOTTOMRIGHT", Page, "BOTTOMRIGHT", -28, 12)
 
 local content = CreateFrame("Frame", nil, scroll)
-content:SetWidth(300)
+content:SetWidth(296)
 scroll:SetScrollChild(content)
 
 local rows = {}
@@ -125,7 +163,7 @@ end
 local function Header(text, y)
     local row = CreateFrame("Frame", nil, content)
     row:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -y)
-    row:SetSize(300, 18)
+    row:SetSize(296, 18)
     local label = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     label:SetPoint("LEFT", row, "LEFT", 0, 0)
     label:SetText(text)
@@ -137,7 +175,7 @@ end
 local function Row(labelText, valueText, y)
     local row = CreateFrame("Frame", nil, content)
     row:SetPoint("TOPLEFT", content, "TOPLEFT", 10, -y)
-    row:SetSize(290, 14)
+    row:SetSize(276, 14)
     local label = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     label:SetPoint("LEFT", row, "LEFT", 0, 0)
     label:SetText(labelText)
@@ -154,7 +192,7 @@ local ATTR_KEYS = { "str", "agi", "sta", "int", "spi" }
 local function AttrRow(index, labelText, y)
     local row = CreateFrame("Frame", nil, content)
     row:SetPoint("TOPLEFT", content, "TOPLEFT", 10, -y)
-    row:SetSize(290, 16)
+    row:SetSize(276, 16)
     local label = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     label:SetPoint("LEFT", row, "LEFT", 0, 0)
     label:SetText(labelText)
@@ -261,7 +299,7 @@ local function Rebuild()
 end
 
 StatsOverlay.Rebuild = Rebuild
-search:SetScript("OnTextChanged", function() Rebuild() end)
+search:SetScript("OnTextChanged", function() UpdateSearchHint() Rebuild() end)
 
 function StatsOverlay.UpdateStats(level, attributeTotal, skills, attributes, hunger, weight, maxWeight, temperature, influence, stronghold, marks, achievementPoints, mortalPoints, tokens, notoriety, bounty)
     StatsOverlay.level = level or 1

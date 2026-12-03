@@ -24,7 +24,10 @@ local function Available()
     return 0
 end
 
-local Frame = CreateFrame("Frame", "MortalUIMastery", UIParent)
+-- The frame must NOT be named "MortalUIMastery": that global is the public API table (set at
+-- the bottom of this file), and UISpecialFrames resolves frames by global name, so Esc would
+-- look up the table instead of the frame and never close the panel.
+local Frame = CreateFrame("Frame", "MortalUIMasteryFrame", UIParent)
 Frame:SetSize(380, 340)
 Frame:SetPoint("CENTER", UIParent, "CENTER", 0, 40)
 Frame:SetBackdrop({
@@ -40,7 +43,7 @@ Frame:SetMovable(true)
 Frame:EnableMouse(true)
 Frame:SetClampedToScreen(true)
 Frame:Hide()
-tinsert(UISpecialFrames, "MortalUIMastery")
+tinsert(UISpecialFrames, "MortalUIMasteryFrame")
 
 local title = Frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
 title:SetPoint("TOP", Frame, "TOP", 0, -12)
@@ -76,7 +79,9 @@ for i, tree in ipairs(TREES) do
 
     local gift = Frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     gift:SetPoint("TOPLEFT", name, "BOTTOMLEFT", 0, -2)
-    gift:SetText(tree.gift .. "  |  " .. tree.desc .. "\nActive: " .. tree.active)
+    gift:SetWidth(340)
+    gift:SetJustifyH("LEFT")
+    gift:SetText(tree.gift .. "\n" .. tree.desc .. "\nActive: " .. tree.active)
 
     local btn = CreateFrame("Button", nil, Frame, "UIPanelButtonTemplate")
     btn:SetSize(110, 22)
