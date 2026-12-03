@@ -1,4 +1,5 @@
 #include "MortalHooks.h"
+#include <limits>
 #include "MortalLevel.h"
 #include "MortalCombatSkills.h"
 #include "MortalAttributes.h"
@@ -446,7 +447,10 @@ void MortalHooks::SendUiSnapshot(Player* player)
     uint32 intel = MortalAttributes::GetAttributePoints(player, 3);
     uint32 spi = MortalAttributes::GetAttributePoints(player, 4);
     int32 notoriety = NotorietySystem::GetNotoriety(player);
-    uint32 bountyCopper = BountyBoard::GetBountyOnPlayer(player) * 10000;
+    // Gold -> copper in 64-bit, clamped: the addon takes a uint32 copper value.
+    uint64 bountyCopper64 = static_cast<uint64>(BountyBoard::GetBountyOnPlayer(player)) * 10000;
+    uint32 bountyCopper = bountyCopper64 > std::numeric_limits<uint32>::max()
+        ? std::numeric_limits<uint32>::max() : static_cast<uint32>(bountyCopper64);
     uint32 hunger = MortalSurvival::GetHunger(player);
     uint32 weight = MortalEncumbrance::GetWeight(player);
     uint32 maxWeight = MortalEncumbrance::GetMaxWeight(player);
