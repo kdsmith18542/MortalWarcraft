@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /atlas/api/
+Disallow: /api/
+
+Sitemap: https://mortalwarcraft.cc/sitemap.xml
