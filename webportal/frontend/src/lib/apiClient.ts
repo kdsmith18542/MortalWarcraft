@@ -1,10 +1,13 @@
 import axios from 'axios'
 import { useAuthStore } from '../stores/authStore'
 
+// Production serves the Atlas under /atlas/, including its API at
+// /atlas/api/v1 (nginx rewrites it to the backend). Local dev proxies /api.
+const defaultBase = import.meta.env.PROD ? '/atlas/api/v1' : '/api/v1'
+const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined) || defaultBase
+
 const apiClient = axios.create({
-  // Production serves the API under /atlas/api (the apex /api/* routes to
-  // the profile service); local dev proxies /api to the backend.
-  baseURL: (import.meta.env.VITE_API_BASE as string | undefined) || '/api/v1',
+  baseURL: API_BASE,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -35,8 +38,7 @@ apiClient.interceptors.response.use(
       originalRequest._retry = true
 
       try {
-        const base = (import.meta.env.VITE_API_BASE as string | undefined) || '/api/v1'
-        const response = await axios.post(`${base}/auth/refresh`, {}, {
+        const response = await axios.post(`${API_BASE}/auth/refresh`, {}, {
           headers: {
             Authorization: `Bearer ${useAuthStore.getState().token}`,
           },
@@ -50,7 +52,7 @@ apiClient.interceptors.response.use(
       } catch (refreshError) {
         // Refresh failed, logout
         useAuthStore.getState().logout()
-        window.location.href = '/login'
+        window.location.href = `${import.meta.env.BASE_URL}login`
         return Promise.reject(refreshError)
       }
     }
@@ -60,4 +62,3 @@ apiClient.interceptors.response.use(
 )
 
 export default apiClient
-

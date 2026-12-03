@@ -72,15 +72,13 @@ export default function CharacterProfile() {
 
   if (loading) {
     return (
-      <div className="px-4 py-6">
-        <div className="text-center py-12">Loading character profile...</div>
-      </div>
+      <div className="mw-page"><div className="mw-card p-10 text-center text-mortal-muted">Loading character profile...</div></div>
     )
   }
 
   if (error || !profile) {
     return (
-      <div className="px-4 py-6">
+      <div className="mw-page">
         <div className="bg-red-900 bg-opacity-50 border border-red-600 rounded-lg p-4">
           <div className="text-red-400">Error: {error || 'Character not found'}</div>
         </div>
@@ -89,10 +87,10 @@ export default function CharacterProfile() {
   }
 
   return (
-    <div className="px-4 py-6">
+    <div className="mw-page">
       <div className="flex justify-between items-start mb-6">
         <div>
-          <h1 className="text-3xl font-bold">{profile.name}</h1>
+          <h1 className="mw-h1 font-display">{profile.name}</h1>
           {profile.guild_name && (
             <p className="text-gray-400 mt-1">&lt;{profile.guild_name}&gt;</p>
           )}
@@ -107,7 +105,7 @@ export default function CharacterProfile() {
         {/* Main Stats */}
         <div className="lg:col-span-2 space-y-6">
           {/* Skills */}
-          <div className="bg-mortal-dark p-6 rounded-lg border border-mortal-accent">
+          <div className="mw-card p-6">
             <h2 className="text-xl font-semibold mb-4">Skills</h2>
             <div className="mb-4">
               <div className="flex justify-between mb-2">
@@ -116,9 +114,9 @@ export default function CharacterProfile() {
                   {profile.total_skills} / 1200
                 </span>
               </div>
-              <div className="w-full bg-gray-800 rounded-full h-2">
+              <div className="w-full bg-black/60 border border-white/10 rounded-full h-2">
                 <div
-                  className="bg-mortal-gold h-2 rounded-full"
+                  className="bg-gradient-to-r from-mortal-golddeep to-mortal-goldbright h-2 rounded-full"
                   style={{ width: `${Math.min((profile.total_skills / 1200) * 100, 100)}%` }}
                 />
               </div>
@@ -126,16 +124,16 @@ export default function CharacterProfile() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {profile.skills && profile.skills.length > 0 ? (
                 profile.skills.map((skill) => (
-                  <div key={skill.skill_id} className="border border-mortal-accent rounded p-3">
+                  <div key={skill.skill_id} className="rounded-lg border border-white/10 bg-black/30 p-3">
                     <div className="flex justify-between mb-1">
                       <span className="font-semibold">{skill.skill_name}</span>
                       <span className="text-mortal-gold">
                         {Math.floor(skill.value)} / {skill.max_value}
                       </span>
                     </div>
-                    <div className="w-full bg-gray-800 rounded-full h-1.5">
+                    <div className="w-full bg-black/60 border border-white/10 rounded-full h-1.5">
                       <div
-                        className="bg-blue-500 h-1.5 rounded-full"
+                        className="bg-gradient-to-r from-blue-600 to-blue-400 h-1.5 rounded-full"
                         style={{ width: `${Math.min((skill.value / skill.max_value) * 100, 100)}%` }}
                       />
                     </div>
@@ -148,7 +146,7 @@ export default function CharacterProfile() {
           </div>
 
           {/* Reputation */}
-          <div className="bg-mortal-dark p-6 rounded-lg border border-mortal-accent">
+          <div className="mw-card p-6">
             <h2 className="text-xl font-semibold mb-4">Reputation</h2>
             <div className="space-y-3">
               <div className="flex justify-between">
@@ -174,7 +172,7 @@ export default function CharacterProfile() {
 
           {/* Combat Stats */}
           {profile.kill_death_ratio !== undefined && (
-            <div className="bg-mortal-dark p-6 rounded-lg border border-mortal-accent">
+            <div className="mw-card p-6">
               <h2 className="text-xl font-semibold mb-4">Combat Statistics</h2>
               <div className="space-y-3">
                 <div className="flex justify-between">
@@ -189,13 +187,13 @@ export default function CharacterProfile() {
 
           {/* Blueprints */}
           {profile.blueprints && profile.blueprints.length > 0 && (
-            <div className="bg-mortal-dark p-6 rounded-lg border border-mortal-accent">
+            <div className="mw-card p-6">
               <h2 className="text-xl font-semibold mb-4">Blueprints</h2>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                 {profile.blueprints.map((bp) => (
                   <div
                     key={bp.blueprint_id}
-                    className="border border-mortal-accent rounded p-3 text-center"
+                    className="rounded-lg border border-white/10 bg-black/30 p-3 text-center"
                   >
                     <div className="font-semibold">{bp.blueprint_name}</div>
                     <div className="text-sm text-gray-400">{bp.type}</div>
@@ -208,25 +206,25 @@ export default function CharacterProfile() {
 
         {/* Sidebar */}
         <div className="lg:col-span-1 space-y-6">
-          <div className="bg-mortal-dark p-6 rounded-lg border border-mortal-accent">
+          <div className="mw-card p-6">
             <h3 className="font-semibold mb-4">Quick Links</h3>
             <div className="space-y-2">
               <Link
                 to={`/killboard?killer=${profile.name}`}
-                className="block text-blue-400 hover:underline"
+                className="block text-mortal-gold hover:underline"
               >
                 View Kills
               </Link>
               <Link
                 to={`/killboard?victim=${profile.name}`}
-                className="block text-blue-400 hover:underline"
+                className="block text-mortal-gold hover:underline"
               >
                 View Deaths
               </Link>
               {profile.guild_name && (
                 <Link
                   to={`/map?guild=${profile.guild_id}`}
-                  className="block text-blue-400 hover:underline"
+                  className="block text-mortal-gold hover:underline"
                 >
                   View Guild Territory
                 </Link>

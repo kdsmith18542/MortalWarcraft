@@ -1,232 +1,142 @@
 import { useEffect, useState } from 'react'
-import { MapContainer, TileLayer, Marker, Popup, Circle } from 'react-leaflet'
+import { MapContainer, Popup, Circle, CircleMarker, Tooltip } from 'react-leaflet'
 import L from 'leaflet'
 import apiClient from '../lib/apiClient'
+import { PageHeader, Card, LoadingSkeleton } from '../components/ui'
 import 'leaflet/dist/leaflet.css'
 
-// Fix for default marker icons in React-Leaflet
-delete (L.Icon.Default.prototype as any)._getIconUrl
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png',
-  iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png',
-  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
-})
-
 interface Stronghold {
-  id: number
-  zone_id: number
-  point_name: string
-  location_x: number
-  location_y: number
-  location_z: number
-  controlling_guild?: number
-  guild_name?: string
-  tax_rate?: number
-  owner_message?: string
-  control_duration?: number
+  id: number; zone_id: number; point_name: string; location_x: number; location_y: number
+  controlling_guild?: number; guild_name?: string; tax_rate?: number; owner_message?: string; control_duration?: number
 }
+interface Hotspot { zone_id: number; zone_name: string; x: number; y: number; death_count: number; time_range: string }
 
-interface Hotspot {
-  zone_id: number
-  zone_name: string
-  x: number
-  y: number
-  death_count: number
-  time_range: string
-}
-
-// Zone ID to approximate map coordinates (simplified mapping)
-// In a real implementation, you'd use proper zone-to-world coordinates
-const ZONE_COORDINATES: { [key: number]: [number, number] } = {
-  45: [0, 0],      // Arathi Highlands
-  47: [100, 100],  // The Hinterlands
-  139: [-100, -100], // Eastern Plaguelands
-  28: [-50, -50],  // Western Plaguelands
-  3: [-200, 0],    // Badlands
-}
+// Game world coordinates are yards: x runs south→north, y runs east→west.
+// Plot them on a flat schematic plane (north up, east right) — never on a real-world map.
+const toLatLng = (x: number, y: number): [number, number] => [x, -y]
 
 export default function Map() {
   const [strongholds, setStrongholds] = useState<Stronghold[]>([])
   const [hotspots, setHotspots] = useState<Hotspot[]>([])
   const [loading, setLoading] = useState(true)
-  const [showHotspots, setShowHotspots] = useState(false)
+  const [showHotspots, setShowHotspots] = useState(true)
   const [showStrongholds, setShowStrongholds] = useState(true)
 
   useEffect(() => {
-    fetchStrongholds()
-    fetchHotspots()
+    Promise.all([
+      apiClient.get('/territory/strongholds').then(r => setStrongholds(r.data.strongholds || [])).catch(() => {}),
+      apiClient.get('/map/hotspots?range=24h').then(r => setHotspots(r.data.hotspots || [])).catch(() => {}),
+    ]).finally(() => setLoading(false))
   }, [])
 
-  const fetchStrongholds = async () => {
-    try {
-      const res = await apiClient.get('/territory/strongholds')
-      setStrongholds(res.data.strongholds || [])
-    } catch (err) {
-      console.error('Failed to fetch strongholds:', err)
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const fetchHotspots = async () => {
-    try {
-      const res = await apiClient.get('/map/hotspots?range=24h')
-      setHotspots(res.data.hotspots || [])
-    } catch (err) {
-      console.error('Failed to fetch hotspots:', err)
-    }
-  }
-
-  // Convert zone coordinates to map coordinates (simplified)
-  const getMapCoordinates = (zoneId: number, x: number, y: number): [number, number] => {
-    // This is a simplified conversion - in reality you'd need proper zone-to-world mapping
-    const baseCoords = ZONE_COORDINATES[zoneId] || [0, 0]
-    // Scale coordinates (WoW coordinates are large, map coordinates are smaller)
-    const scale = 0.001
-    return [baseCoords[0] + x * scale, baseCoords[1] + y * scale]
-  }
-
-  // Get color based on guild/faction
-  const getStrongholdColor = (stronghold: Stronghold): string => {
-    if (!stronghold.controlling_guild) {
-      return '#808080' // Gray for independent
-    }
-    // In a real implementation, check guild faction
-    return '#8B4513' // Brown for now
-  }
+  const points: [number, number][] = [
+    ...strongholds.map((s) => toLatLng(s.location_x, s.location_y)),
+    ...hotspots.map((h) => toLatLng(h.x, h.y)),
+  ]
+  const bounds: L.LatLngBoundsExpression = points.length
+    ? L.latLngBounds(points).pad(0.35)
+    : [[-8000, -2000], [4000, 8000]]
 
   if (loading) {
     return (
-      <div className="px-4 py-6">
-        <div className="text-center py-12">Loading map...</div>
+      <div className="mw-page">
+        <PageHeader eyebrow="Cartography" title="Territory Map" sub="Keeps, blood and borders." />
+        <LoadingSkeleton rows={3} />
       </div>
     )
   }
 
   return (
-    <div className="px-4 py-6">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-3xl font-bold">Territory Map</h1>
-        <div className="flex gap-4">
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={showStrongholds}
-              onChange={(e) => setShowStrongholds(e.target.checked)}
-              className="w-4 h-4"
-            />
-            <span>Strongholds</span>
-          </label>
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={showHotspots}
-              onChange={(e) => setShowHotspots(e.target.checked)}
-              className="w-4 h-4"
-            />
-            <span>PvP Hotspots</span>
-          </label>
-        </div>
-      </div>
-
-      <div className="bg-mortal-dark rounded-lg border border-mortal-accent overflow-hidden" style={{ height: '600px' }}>
-        <MapContainer
-          center={[0, 0]}
-          zoom={2}
-          style={{ height: '100%', width: '100%' }}
-        >
-          <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          />
-
-          {showStrongholds && strongholds.map((stronghold) => {
-            const coords = getMapCoordinates(stronghold.zone_id, stronghold.location_x, stronghold.location_y)
-            return (
-              <Marker key={stronghold.id} position={coords}>
-                <Popup>
-                  <div className="text-black">
-                    <h3 className="font-bold mb-2">{stronghold.point_name}</h3>
-                    <p className="text-sm">Zone: {stronghold.zone_id}</p>
-                    {stronghold.guild_name && (
-                      <p className="text-sm">Guild: {stronghold.guild_name}</p>
-                    )}
-                    {stronghold.tax_rate && (
-                      <p className="text-sm">Tax Rate: {stronghold.tax_rate}%</p>
-                    )}
-                    {stronghold.control_duration && (
-                      <p className="text-sm">
-                        Controlled: {Math.floor(stronghold.control_duration / 3600)}h
-                      </p>
-                    )}
-                  </div>
-                </Popup>
-                <Circle
-                  center={coords}
-                  radius={500}
-                  pathOptions={{
-                    color: getStrongholdColor(stronghold),
-                    fillColor: getStrongholdColor(stronghold),
-                    fillOpacity: 0.2,
-                  }}
-                />
-              </Marker>
-            )
-          })}
-
-          {showHotspots && hotspots.map((hotspot, idx) => {
-            const coords = getMapCoordinates(hotspot.zone_id, hotspot.x, hotspot.y)
-            const intensity = Math.min(hotspot.death_count / 10, 1) // Normalize to 0-1
-            return (
-              <Circle
-                key={idx}
-                center={coords}
-                radius={300 * (1 + intensity)}
-                pathOptions={{
-                  color: '#ff0000',
-                  fillColor: '#ff0000',
-                  fillOpacity: 0.3 * intensity,
-                }}
+    <div className="mw-page">
+      <PageHeader
+        eyebrow="Cartography"
+        title="Territory Map"
+        sub={`${strongholds.length} strongholds · ${hotspots.length} hotspots in the last 24h · schematic, north up`}
+        actions={
+          <div className="flex gap-2">
+            {[
+              { l: 'Keeps', v: showStrongholds, s: setShowStrongholds },
+              { l: 'Blood', v: showHotspots, s: setShowHotspots },
+            ].map((t) => (
+              <button
+                key={t.l}
+                onClick={() => t.s(!t.v)}
+                className={`px-3.5 py-2 rounded-lg text-xs font-bold tracking-wide border transition-all ${t.v ? 'text-mortal-gold border-mortal-gold/40 bg-mortal-gold/10' : 'text-mortal-faint border-white/10 bg-white/[0.02]'}`}
               >
-                <Popup>
-                  <div className="text-black">
-                    <h3 className="font-bold mb-2">PvP Hotspot</h3>
-                    <p className="text-sm">Zone: {hotspot.zone_name}</p>
-                    <p className="text-sm">Deaths: {hotspot.death_count}</p>
-                    <p className="text-sm">Time Range: {hotspot.time_range}</p>
-                  </div>
-                </Popup>
-              </Circle>
-            )
-          })}
-        </MapContainer>
-      </div>
+                {t.v ? '●' : '○'} {t.l.toUpperCase()}
+              </button>
+            ))}
+          </div>
+        }
+      />
+
+      <Card className="overflow-hidden !p-0">
+        <div style={{ height: '560px' }}>
+          <MapContainer
+            crs={L.CRS.Simple}
+            bounds={bounds}
+            minZoom={-6}
+            maxZoom={-1}
+            zoomSnap={0.25}
+            attributionControl={false}
+            style={{ height: '100%', width: '100%', background: 'radial-gradient(circle at 50% 40%, #151522 0%, #0a0a12 70%)' }}
+            scrollWheelZoom
+          >
+            {showStrongholds && strongholds.map((s) => {
+              const coords = toLatLng(s.location_x, s.location_y)
+              const color = s.controlling_guild ? '#e8b64c' : '#6b7280'
+              return (
+                <CircleMarker key={s.id} center={coords} radius={11} pathOptions={{ color, fillColor: color, fillOpacity: 0.35, weight: 3 }}>
+                  <Tooltip permanent direction="top" offset={[0, -10]} className="mw-map-label">{s.point_name}</Tooltip>
+                  <Popup>
+                    <div className="text-black">
+                      <h3 className="font-bold mb-1">🏰 {s.point_name}</h3>
+                      <p className="text-xs">{s.guild_name ? `<${s.guild_name}>` : 'Unclaimed'}</p>
+                      {s.tax_rate ? <p className="text-xs">Tax {s.tax_rate}%</p> : null}
+                    </div>
+                  </Popup>
+                </CircleMarker>
+              )
+            })}
+            {showHotspots && hotspots.map((h, idx) => {
+              const coords = toLatLng(h.x, h.y)
+              const intensity = Math.min(h.death_count / 10, 1)
+              return (
+                <Circle key={idx} center={coords} radius={250 * (1 + intensity)} pathOptions={{ color: '#ef4444', fillColor: '#ef4444', fillOpacity: 0.25 * intensity + 0.08 }}>
+                  <Popup>
+                    <div className="text-black">
+                      <h3 className="font-bold mb-1">🩸 PvP Hotspot</h3>
+                      <p className="text-xs">{h.zone_name} · {h.death_count} deaths · {h.time_range}</p>
+                    </div>
+                  </Popup>
+                </Circle>
+              )
+            })}
+          </MapContainer>
+        </div>
+      </Card>
 
       <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="bg-mortal-dark p-4 rounded-lg border border-mortal-accent">
-          <h3 className="font-semibold mb-2">Legend</h3>
-          <div className="space-y-1 text-sm">
-            <div className="flex items-center gap-2">
-              <div className="w-4 h-4 bg-mortal-accent rounded"></div>
-              <span>Stronghold (Controlled)</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-4 h-4 bg-gray-600 rounded"></div>
-              <span>Stronghold (Independent)</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-4 h-4 bg-red-600 rounded-full opacity-50"></div>
-              <span>PvP Hotspot (Recent Deaths)</span>
-            </div>
+        <Card className="p-4">
+          <h3 className="font-display font-bold text-white mb-2 text-sm">Legend</h3>
+          <div className="space-y-1.5 text-xs text-mortal-muted">
+            <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-mortal-gold" /> Gold ring — guild-held keep</div>
+            <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-gray-500" /> Grey ring — unclaimed</div>
+            <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-red-500/70" /> Red bloom — recent blood</div>
           </div>
-        </div>
-
-        <div className="bg-mortal-dark p-4 rounded-lg border border-mortal-accent">
-          <h3 className="font-semibold mb-2">Map Controls</h3>
-          <p className="text-sm text-gray-400">
-            Toggle overlays using the checkboxes above. Click on markers for details.
-          </p>
-        </div>
+        </Card>
+        <Card className="p-4">
+          <h3 className="font-display font-bold text-white mb-2 text-sm">Strongholds ({strongholds.length})</h3>
+          <div className="max-h-28 overflow-auto space-y-1 text-xs">
+            {strongholds.length === 0 && <span className="text-mortal-faint">No strongholds reported.</span>}
+            {strongholds.slice(0, 12).map((s) => (
+              <div key={s.id} className="flex justify-between gap-2 py-1 border-b border-white/5 last:border-0">
+                <span className="text-white truncate">🏰 {s.point_name}</span>
+                <span className="text-mortal-muted shrink-0">{s.guild_name ? `<${s.guild_name}>` : 'Unclaimed'}</span>
+              </div>
+            ))}
+          </div>
+        </Card>
       </div>
     </div>
   )

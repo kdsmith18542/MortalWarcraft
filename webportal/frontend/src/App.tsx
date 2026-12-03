@@ -13,10 +13,13 @@ import Shop from './pages/Shop'
 import Wiki from './pages/Wiki'
 import Login from './pages/Login'
 import Register from './pages/Register'
+import NotFound from './pages/NotFound'
 
 function App() {
+  // Production is mounted at /atlas/ (see vite `base`); dev serves from the root.
+  const basename = import.meta.env.BASE_URL.replace(/\/$/, '') || '/'
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={basename}>
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
@@ -32,6 +35,7 @@ function App() {
           <Route path="shop" element={<ProtectedRoute><Shop /></ProtectedRoute>} />
           <Route path="wiki" element={<Wiki />} />
           <Route path="wiki/:slug" element={<Wiki />} />
+          <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
     </BrowserRouter>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import apiClient from '../lib/apiClient';
 
 interface GuildRelation {
   guild_id: number;
@@ -27,12 +28,8 @@ const GuildPoliticsPage: React.FC = () => {
   useEffect(() => {
     const fetchPolitics = async () => {
       try {
-        const response = await fetch(`/api/v1/politics/guild/${id}`);
-        if (!response.ok) {
-          throw new Error('Failed to fetch guild politics');
-        }
-        const data = await response.json();
-        setPolitics(data);
+        const response = await apiClient.get(`/politics/guild/${id}`);
+        setPolitics(response.data);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Unknown error');
       } finally {
@@ -86,7 +83,7 @@ const GuildPoliticsPage: React.FC = () => {
     };
 
     return (
-      <div key={relation.guild_id} className="bg-gray-800 rounded-lg p-4 mb-3">
+      <div key={relation.guild_id} className="rounded-lg bg-black/40 border border-white/5 p-4 mb-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <span className="text-2xl">{icons[type]}</span>
@@ -119,7 +116,7 @@ const GuildPoliticsPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="px-4 py-6">
+      <div className="mw-page">
         <div className="text-center">Loading...</div>
       </div>
     );
@@ -127,7 +124,7 @@ const GuildPoliticsPage: React.FC = () => {
 
   if (error || !politics) {
     return (
-      <div className="px-4 py-6">
+      <div className="mw-page">
         <div className="text-center text-red-400">
           {error || 'Guild not found'}
         </div>
@@ -136,13 +133,13 @@ const GuildPoliticsPage: React.FC = () => {
   }
 
   return (
-      <div className="container mx-auto px-4 py-8">
+      <div className="mw-page">
         <h1 className="text-3xl font-bold mb-2">{politics.guild_name}</h1>
         <p className="text-gray-400 mb-6">Guild Relations & Politics</p>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Alliances */}
-          <div className="bg-gray-900 rounded-lg p-6">
+          <div className="mw-card p-6">
             <h2 className="text-xl font-semibold mb-4 text-blue-400">
               🤝 Alliances ({politics.allies.length})
             </h2>
@@ -156,7 +153,7 @@ const GuildPoliticsPage: React.FC = () => {
           </div>
 
           {/* Wars */}
-          <div className="bg-gray-900 rounded-lg p-6">
+          <div className="mw-card p-6">
             <h2 className="text-xl font-semibold mb-4 text-red-400">
               ⚔️ Wars ({politics.wars.length})
             </h2>
@@ -170,7 +167,7 @@ const GuildPoliticsPage: React.FC = () => {
           </div>
 
           {/* Truces */}
-          <div className="bg-gray-900 rounded-lg p-6">
+          <div className="mw-card p-6">
             <h2 className="text-xl font-semibold mb-4 text-yellow-400">
               🕊️ Truces ({politics.truces.length})
             </h2>

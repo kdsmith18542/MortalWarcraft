@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import apiClient from '../lib/apiClient'
+import { PageHeader, Card, LoadingSkeleton, EmptyState } from '../components/ui'
 
 interface MarketItem {
   item_entry: number
@@ -29,31 +30,21 @@ export default function Market() {
   const [arbitrage, setArbitrage] = useState<ArbitrageOpportunity[]>([])
   const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
-  const [selectedZone] = useState('')
   const [activeTab, setActiveTab] = useState<'items' | 'arbitrage'>('items')
 
   useEffect(() => {
-    if (activeTab === 'items') {
-      fetchItems()
-    } else {
-      fetchArbitrage()
-    }
-  }, [activeTab, searchQuery, selectedZone])
+    if (activeTab === 'items') fetchItems()
+    else fetchArbitrage()
+  }, [activeTab])
 
   const fetchItems = async () => {
     setLoading(true)
     try {
       const params = new URLSearchParams()
       if (searchQuery) params.append('q', searchQuery)
-      if (selectedZone) params.append('zone_id', selectedZone)
-
       const res = await apiClient.get(`/market/search?${params}`)
       setItems(res.data.items || [])
-    } catch (err) {
-      console.error('Failed to fetch market items:', err)
-    } finally {
-      setLoading(false)
-    }
+    } catch { setItems([]) } finally { setLoading(false) }
   }
 
   const fetchArbitrage = async () => {
@@ -61,195 +52,97 @@ export default function Market() {
     try {
       const res = await apiClient.get('/market/arbitrage')
       setArbitrage(res.data.opportunities || [])
-    } catch (err) {
-      console.error('Failed to fetch arbitrage:', err)
-    } finally {
-      setLoading(false)
-    }
+    } catch { setArbitrage([]) } finally { setLoading(false) }
   }
 
-  const formatGold = (copper: number) => {
-    const gold = Math.floor(copper / 10000)
-    const silver = Math.floor((copper % 10000) / 100)
-    const copperRemainder = copper % 100
-    return `${gold}g ${silver}s ${copperRemainder}c`
-  }
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault()
-    fetchItems()
-  }
-
-  if (loading) {
-    return (
-      <div className="px-4 py-6">
-        <div className="text-center py-12">Loading market data...</div>
-      </div>
-    )
-  }
+  const formatGold = (copper: number) => `${Math.floor(copper / 10000)}g ${Math.floor((copper % 10000) / 100)}s ${copper % 100}c`
 
   return (
-    <div className="px-4 py-6">
-      <h1 className="text-3xl font-bold mb-6">Market Tracker</h1>
+    <div className="mw-page">
+      <PageHeader eyebrow="Economy" title="Market Tracker" sub="Every stall, every price, every margin — across safe roads and red zones." />
 
-      {/* Tabs */}
-      <div className="flex gap-4 mb-6 border-b border-mortal-accent">
-        <button
-          onClick={() => setActiveTab('items')}
-          className={`px-4 py-2 font-semibold ${
-            activeTab === 'items'
-              ? 'border-b-2 border-blue-500 text-blue-400'
-              : 'text-gray-400'
-          }`}
-        >
-          Market Items
-        </button>
-        <button
-          onClick={() => setActiveTab('arbitrage')}
-          className={`px-4 py-2 font-semibold ${
-            activeTab === 'arbitrage'
-              ? 'border-b-2 border-blue-500 text-blue-400'
-              : 'text-gray-400'
-          }`}
-        >
-          Arbitrage Opportunities
-        </button>
+      <div className="mw-card p-1.5 flex gap-1 mb-4 w-fit">
+        {(['items', 'arbitrage'] as const).map((t) => (
+          <button
+            key={t}
+            onClick={() => setActiveTab(t)}
+            className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${activeTab === t ? 'bg-mortal-gold/15 text-mortal-gold border border-mortal-gold/30' : 'text-mortal-muted hover:text-white'}`}
+          >
+            {t === 'items' ? '⚖ Market Items' : '📈 Arbitrage'}
+          </button>
+        ))}
       </div>
 
-      {activeTab === 'items' ? (
-        <>
-          {/* Search */}
-          <form onSubmit={handleSearch} className="mb-6">
-            <div className="flex gap-4">
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search items or sellers..."
-                className="flex-1 bg-mortal-darker border border-mortal-accent rounded px-4 py-2 text-white"
-              />
-              <button
-                type="submit"
-                className="bg-blue-600 hover:bg-blue-700 px-6 py-2 rounded font-semibold"
-              >
-                Search
-              </button>
-            </div>
-          </form>
+      {activeTab === 'items' && (
+        <form onSubmit={(e) => { e.preventDefault(); fetchItems() }} className="flex gap-2 mb-4">
+          <input value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search items or sellers…" className="mw-input" />
+          <button type="submit" className="mw-btn-gold shrink-0">Search</button>
+        </form>
+      )}
 
-          {/* Items Table */}
-          <div className="bg-mortal-dark rounded-lg border border-mortal-accent overflow-hidden">
-            <div className="bg-mortal-accent px-4 py-2 font-semibold">
-              Market Items ({items.length})
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-mortal-darker">
-                  <tr>
-                    <th className="px-4 py-2 text-left">Item</th>
-                    <th className="px-4 py-2 text-left">Seller</th>
-                    <th className="px-4 py-2 text-left">Location</th>
-                    <th className="px-4 py-2 text-right">Price</th>
-                    <th className="px-4 py-2 text-right">Stock</th>
-                    <th className="px-4 py-2 text-center">Zone</th>
+      {loading ? <LoadingSkeleton rows={6} /> : activeTab === 'items' ? (
+        <Card>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-white/5 text-left">
+                  {['Item', 'Seller', 'Location', 'Price', 'Stock', 'Zone'].map((h, i) => (
+                    <th key={h} className={`px-4 py-3 mw-table-head ${i >= 3 ? 'text-right' : ''} ${h === 'Zone' ? '!text-center' : ''}`}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5">
+                {items.length === 0 ? (
+                  <tr><td colSpan={6} className="p-6"><EmptyState icon="⚖️" title="No wares on the scales" sub="Try a different search — or be the first to list." /></td></tr>
+                ) : items.map((item, idx) => (
+                  <tr key={idx} className="hover:bg-mortal-gold/[0.04] transition-colors">
+                    <td className="px-4 py-2.5 font-semibold text-white">{item.item_name}</td>
+                    <td className="px-4 py-2.5"><Link to={`/character/${item.seller_name}`} className="text-mortal-gold hover:underline">{item.seller_name}</Link></td>
+                    <td className="px-4 py-2.5 text-mortal-muted">{item.location}</td>
+                    <td className="px-4 py-2.5 text-right text-mortal-gold font-semibold whitespace-nowrap">{formatGold(item.price)}</td>
+                    <td className="px-4 py-2.5 text-right tabular-nums">{item.stock}</td>
+                    <td className="px-4 py-2.5 text-center">
+                      {item.is_red_zone
+                        ? <span className="mw-chip text-red-300 border-red-500/40 bg-red-500/10">RED</span>
+                        : <span className="mw-chip text-emerald-300 border-emerald-500/40 bg-emerald-500/10">SAFE</span>}
+                    </td>
                   </tr>
-                </thead>
-                <tbody className="divide-y divide-mortal-accent">
-                  {items.length === 0 ? (
-                    <tr>
-                      <td colSpan={6} className="px-4 py-8 text-center text-gray-400">
-                        No items found
-                      </td>
-                    </tr>
-                  ) : (
-                    items.map((item, idx) => (
-                      <tr key={idx} className="hover:bg-mortal-darker">
-                        <td className="px-4 py-2">
-                          <Link
-                            to={`/character/${item.seller_name}`}
-                            className="text-blue-400 hover:text-blue-300"
-                          >
-                            {item.item_name}
-                          </Link>
-                        </td>
-                        <td className="px-4 py-2">{item.seller_name}</td>
-                        <td className="px-4 py-2">{item.location}</td>
-                        <td className="px-4 py-2 text-right">{formatGold(item.price)}</td>
-                        <td className="px-4 py-2 text-right">{item.stock}</td>
-                        <td className="px-4 py-2 text-center">
-                          {item.is_red_zone ? (
-                            <span className="text-red-400 font-semibold">Red</span>
-                          ) : (
-                            <span className="text-green-400">Safe</span>
-                          )}
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
+                ))}
+              </tbody>
+            </table>
           </div>
-        </>
+        </Card>
       ) : (
-        <>
-          {/* Arbitrage Opportunities */}
-          <div className="bg-mortal-dark rounded-lg border border-mortal-accent overflow-hidden">
-            <div className="bg-mortal-accent px-4 py-2 font-semibold">
-              Arbitrage Opportunities ({arbitrage.length})
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-mortal-darker">
-                  <tr>
-                    <th className="px-4 py-2 text-left">Item</th>
-                    <th className="px-4 py-2 text-left">Buy Location</th>
-                    <th className="px-4 py-2 text-right">Buy Price</th>
-                    <th className="px-4 py-2 text-left">Sell Location</th>
-                    <th className="px-4 py-2 text-right">Sell Price</th>
-                    <th className="px-4 py-2 text-right">Profit</th>
-                    <th className="px-4 py-2 text-center">Risk</th>
+        <Card>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-white/5 text-left">
+                  {['Item', 'Buy', 'Sell', 'Profit', 'Risk'].map((h) => (
+                    <th key={h} className="px-4 py-3 mw-table-head">{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5">
+                {arbitrage.length === 0 ? (
+                  <tr><td colSpan={5} className="p-6"><EmptyState icon="📈" title="No margins today" sub="The market is efficient — for now. Check back after the next siege." /></td></tr>
+                ) : arbitrage.map((o, idx) => (
+                  <tr key={idx} className="hover:bg-mortal-gold/[0.04]">
+                    <td className="px-4 py-2.5 font-semibold text-white">{o.item_name}</td>
+                    <td className="px-4 py-2.5 text-mortal-muted">{o.buy_location} · <span className="text-white">{formatGold(o.buy_price)}</span></td>
+                    <td className="px-4 py-2.5 text-mortal-muted">{o.sell_location} · <span className="text-white">{formatGold(o.sell_price)}</span></td>
+                    <td className="px-4 py-2.5 text-emerald-400 font-bold">+{formatGold(o.profit)}</td>
+                    <td className="px-4 py-2.5">
+                      <span className={`mw-chip ${o.risk_level === 'high' ? 'text-red-300 border-red-500/40 bg-red-500/10' : o.risk_level === 'medium' ? 'text-amber-300 border-amber-500/40 bg-amber-500/10' : 'text-emerald-300 border-emerald-500/40 bg-emerald-500/10'}`}>
+                        {o.risk_level.toUpperCase()}
+                      </span>
+                    </td>
                   </tr>
-                </thead>
-                <tbody className="divide-y divide-mortal-accent">
-                  {arbitrage.length === 0 ? (
-                    <tr>
-                      <td colSpan={7} className="px-4 py-8 text-center text-gray-400">
-                        No arbitrage opportunities found
-                      </td>
-                    </tr>
-                  ) : (
-                    arbitrage.map((opp, idx) => (
-                      <tr key={idx} className="hover:bg-mortal-darker">
-                        <td className="px-4 py-2">{opp.item_name}</td>
-                        <td className="px-4 py-2">{opp.buy_location}</td>
-                        <td className="px-4 py-2 text-right">{formatGold(opp.buy_price)}</td>
-                        <td className="px-4 py-2">{opp.sell_location}</td>
-                        <td className="px-4 py-2 text-right">{formatGold(opp.sell_price)}</td>
-                        <td className="px-4 py-2 text-right text-green-400 font-semibold">
-                          {formatGold(opp.profit)}
-                        </td>
-                        <td className="px-4 py-2 text-center">
-                          <span
-                            className={`px-2 py-1 rounded text-xs font-semibold ${
-                              opp.risk_level === 'high'
-                                ? 'bg-red-600'
-                                : opp.risk_level === 'medium'
-                                ? 'bg-yellow-600'
-                                : 'bg-green-600'
-                            }`}
-                          >
-                            {opp.risk_level.toUpperCase()}
-                          </span>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
+                ))}
+              </tbody>
+            </table>
           </div>
-        </>
+        </Card>
       )}
     </div>
   )

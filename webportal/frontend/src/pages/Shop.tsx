@@ -1,28 +1,19 @@
 import { useEffect, useState } from 'react'
 import apiClient from '../lib/apiClient'
 import { useAuthStore } from '../stores/authStore'
+import { PageHeader, Card, LoadingSkeleton, ErrorBox, EmptyState } from '../components/ui'
 
 interface Product {
-  id: number
-  code: string
-  name: string
-  description: string
-  category: string
-  price_usd: number
-  price_credits?: number
-  is_subscription: boolean
-  subscription_days?: number
+  id: number; code: string; name: string; description: string; category: string
+  price_usd: number; price_credits?: number; is_subscription: boolean; subscription_days?: number
 }
+interface Subscription { id: number; product_id: number; status: string; started_at: string; expires_at: string; auto_renew: boolean; product?: Product }
 
-interface Subscription {
-  id: number
-  product_id: number
-  status: string
-  started_at: string
-  expires_at: string
-  cancelled_at?: string
-  auto_renew: boolean
-  product?: Product
+const CATEGORY_META: Record<string, { icon: string; blurb: string }> = {
+  cosmetic: { icon: '✨', blurb: 'Look like a legend. No power, all glory.' },
+  subscription: { icon: '👑', blurb: 'Patron of the war effort.' },
+  boost: { icon: '⚡', blurb: 'Skip the grind, never the glory.' },
+  currency: { icon: '🪙', blurb: 'Coin for the campaign chest.' },
 }
 
 export default function Shop() {
@@ -31,13 +22,12 @@ export default function Shop() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('')
+  const [paymentMethod, setPaymentMethod] = useState('stripe')
   const { isAuthenticated } = useAuthStore()
 
   useEffect(() => {
     fetchProducts()
-    if (isAuthenticated) {
-      fetchSubscription()
-    }
+    if (isAuthenticated) fetchSubscription()
   }, [isAuthenticated])
 
   const fetchProducts = async () => {
@@ -56,184 +46,111 @@ export default function Shop() {
     try {
       const res = await apiClient.get('/shop/subscription')
       setSubscription(res.data.subscription)
-    } catch (err) {
-      // Subscription not found is OK
-      setSubscription(null)
-    }
+    } catch { setSubscription(null) }
   }
 
-  const [paymentMethod, setPaymentMethod] = useState('stripe')
-
   const handlePurchase = async (productId: number) => {
-    if (!isAuthenticated) {
-      setError('Please login to make a purchase')
-      return
-    }
-
+    if (!isAuthenticated) { setError('Login to muster the quartermaster.'); return }
     try {
-      const res = await apiClient.post('/shop/purchase', {
-        product_id: productId,
-        payment_method: paymentMethod,
-      })
-      
-      if (res.data.payment_url) {
-        // Redirect to payment URL if provided
-        window.location.href = res.data.payment_url
-      } else {
-        alert('Purchase created! In production, you would be redirected to payment.')
-      }
+      const res = await apiClient.post('/shop/purchase', { product_id: productId, payment_method: paymentMethod })
+      if (res.data.payment_url) window.location.href = res.data.payment_url
+      else alert('Purchase created! In production, you would be redirected to payment.')
     } catch (err: any) {
       setError(err.response?.data?.error || 'Purchase failed')
     }
   }
 
-  const handleCancelSubscription = async () => {
-    if (!confirm('Are you sure you want to cancel your subscription?')) {
-      return
-    }
-
+  const handleCancel = async () => {
+    if (!confirm('Cancel your patronage? It remains active until expiration.')) return
     try {
       await apiClient.post('/shop/subscription/cancel')
-      alert('Subscription cancelled. It will remain active until expiration.')
       fetchSubscription()
     } catch (err: any) {
-      setError(err.response?.data?.error || 'Failed to cancel subscription')
+      setError(err.response?.data?.error || 'Failed to cancel')
     }
   }
 
-  const categories = ['all', 'cosmetic', 'subscription', 'boost', 'currency']
-  const groupedProducts = products.reduce((acc, product) => {
-    if (!acc[product.category]) {
-      acc[product.category] = []
-    }
-    acc[product.category].push(product)
+  const cats = ['all', 'cosmetic', 'subscription', 'boost', 'currency']
+  const grouped = products.reduce((acc, p) => {
+    (acc[p.category] = acc[p.category] || []).push(p)
     return acc
   }, {} as Record<string, Product[]>)
 
   if (loading) {
     return (
-      <div className="px-4 py-6">
-        <div className="text-center py-12">Loading shop...</div>
+      <div className="mw-page">
+        <PageHeader eyebrow="Quartermaster" title="Shop" sub="Cosmetics and patronage. Never pay-to-win." />
+        <LoadingSkeleton rows={4} />
       </div>
     )
   }
 
   return (
-    <div className="px-4 py-6">
-      <h1 className="text-3xl font-bold mb-6">Shop</h1>
+    <div className="mw-page">
+      <PageHeader
+        eyebrow="Quartermaster"
+        title="Shop"
+        sub="Cosmetics, patronage and campaign coin. Power is earned in blood, never bought."
+      />
+      {error && <div className="mb-4"><ErrorBox message={error} /></div>}
 
-      {error && (
-        <div className="bg-red-900 bg-opacity-50 border border-red-600 rounded-lg p-4 mb-6">
-          <div className="text-red-400">{error}</div>
-        </div>
-      )}
-
-      {/* Active Subscription */}
       {subscription && (
-        <div className="bg-mortal-dark p-6 rounded-lg border border-mortal-accent mb-6">
-          <h2 className="text-xl font-semibold mb-4">Active Subscription</h2>
-          <div className="space-y-2">
-            <div>
-              <span className="text-gray-400">Product:</span>{' '}
-              <span className="text-mortal-gold">{subscription.product?.name}</span>
+        <Card className="p-5 mb-5 border-mortal-gold/40">
+          <div className="flex flex-wrap items-center gap-4">
+            <span className="text-3xl">👑</span>
+            <div className="flex-1">
+              <div className="font-display font-bold text-white">Active Patronage — {subscription.product?.name}</div>
+              <div className="text-xs text-mortal-muted">Expires {new Date(subscription.expires_at).toLocaleDateString()} · {subscription.status}</div>
             </div>
-            <div>
-              <span className="text-gray-400">Status:</span>{' '}
-              <span className={subscription.status === 'active' ? 'text-green-400' : 'text-red-400'}>
-                {subscription.status}
-              </span>
-            </div>
-            <div>
-              <span className="text-gray-400">Expires:</span>{' '}
-              <span>{new Date(subscription.expires_at).toLocaleDateString()}</span>
-            </div>
-            {subscription.status === 'active' && (
-              <button
-                onClick={handleCancelSubscription}
-                className="mt-4 px-4 py-2 bg-red-600 hover:bg-red-700 rounded"
-              >
-                Cancel Subscription
-              </button>
-            )}
+            {subscription.status === 'active' && <button onClick={handleCancel} className="mw-btn-ghost !text-red-300 !border-red-500/30 text-xs">Cancel</button>}
           </div>
-        </div>
+        </Card>
       )}
 
-      {/* Category Filter */}
-      <div className="mb-6 flex gap-2 flex-wrap">
-        {categories.map((cat) => (
+      <div className="flex gap-2 flex-wrap mb-6">
+        {cats.map((c) => (
           <button
-            key={cat}
-            onClick={() => {
-              setSelectedCategory(cat === 'all' ? '' : cat)
-              fetchProducts()
-            }}
-            className={`px-4 py-2 rounded ${
-              (cat === 'all' && !selectedCategory) || selectedCategory === cat
-                ? 'bg-mortal-accent'
-                : 'bg-mortal-dark border border-mortal-accent'
-            }`}
+            key={c}
+            onClick={() => { setSelectedCategory(c === 'all' ? '' : c); setTimeout(fetchProducts, 0) }}
+            className={`px-4 py-2 rounded-lg text-xs font-bold tracking-wide capitalize border transition-all ${(c === 'all' && !selectedCategory) || selectedCategory === c ? 'text-mortal-gold border-mortal-gold/40 bg-mortal-gold/10' : 'text-mortal-muted border-white/10 bg-white/[0.02] hover:text-white'}`}
           >
-            {cat.charAt(0).toUpperCase() + cat.slice(1)}
+            {c}
           </button>
         ))}
+        <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)} className="ml-auto bg-black/40 border border-mortal-line rounded-lg px-3 py-2 text-xs text-white">
+          <option value="stripe">Stripe</option>
+          <option value="paypal">PayPal</option>
+          <option value="credits">Credits</option>
+        </select>
       </div>
 
-      {/* Products by Category */}
-      {Object.keys(groupedProducts).length === 0 ? (
-        <div className="text-center py-12 text-gray-400">No products available</div>
-      ) : (
-        Object.entries(groupedProducts).map(([category, categoryProducts]) => (
-          <div key={category} className="mb-8">
-            <h2 className="text-2xl font-semibold mb-4 capitalize">{category}</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {categoryProducts.map((product) => (
-                <div
-                  key={product.id}
-                  className="bg-mortal-dark p-6 rounded-lg border border-mortal-accent"
-                >
-                  <h3 className="text-xl font-semibold mb-2">{product.name}</h3>
-                  <p className="text-gray-400 text-sm mb-4">{product.description}</p>
-                  <div className="flex justify-between items-center mb-4">
-                    <div>
-                      <span className="text-2xl font-bold text-mortal-gold">
-                        ${product.price_usd.toFixed(2)}
-                      </span>
-                      {product.price_credits && (
-                        <div className="text-sm text-gray-400">
-                          or {product.price_credits} credits
-                        </div>
-                      )}
-                    </div>
-                    {product.is_subscription && (
-                      <div className="text-sm text-blue-400">
-                        {product.subscription_days} days
-                      </div>
-                    )}
-                  </div>
-                  <div className="space-y-2">
-                    <select
-                      value={paymentMethod}
-                      onChange={(e) => setPaymentMethod(e.target.value)}
-                      className="w-full bg-mortal-darker border border-mortal-accent rounded px-3 py-2 text-white text-sm"
-                    >
-                      <option value="stripe">Stripe</option>
-                      <option value="paypal">PayPal</option>
-                      <option value="credits">Credits</option>
-                    </select>
-                    <button
-                      onClick={() => handlePurchase(product.id)}
-                      className="w-full bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded"
-                    >
-                      Purchase
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
+      {Object.keys(grouped).length === 0 ? (
+        <EmptyState icon="🪙" title="Quartermaster is restocking" sub="No wares in this category right now." />
+      ) : Object.entries(grouped).map(([cat, list]) => (
+        <div key={cat} className="mb-8">
+          <div className="flex items-center gap-3 mb-3">
+            <span className="text-xl">{CATEGORY_META[cat]?.icon || '📦'}</span>
+            <h2 className="font-display text-xl font-bold text-white capitalize">{cat}</h2>
+            <span className="text-xs text-mortal-faint">{CATEGORY_META[cat]?.blurb}</span>
           </div>
-        ))
-      )}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {list.map((p) => (
+              <Card key={p.id} hover className="p-5 flex flex-col">
+                <h3 className="font-display font-bold text-white">{p.name}</h3>
+                <p className="text-xs text-mortal-muted mt-1 flex-1">{p.description}</p>
+                <div className="flex items-end justify-between mt-4 mb-3">
+                  <div>
+                    <div className="font-display text-2xl font-bold text-gold-gradient">${p.price_usd.toFixed(2)}</div>
+                    {p.price_credits && <div className="text-[11px] text-mortal-faint">or {p.price_credits} credits</div>}
+                  </div>
+                  {p.is_subscription && <span className="mw-chip text-blue-300 border-blue-500/30 bg-blue-500/10">{p.subscription_days}d</span>}
+                </div>
+                <button onClick={() => handlePurchase(p.id)} className="mw-btn-gold w-full !py-2.5">Purchase</button>
+              </Card>
+            ))}
+          </div>
+        </div>
+      ))}
     </div>
   )
 }

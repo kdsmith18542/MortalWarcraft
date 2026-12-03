@@ -82,15 +82,13 @@ export default function SiegeDetail() {
 
   if (loading) {
     return (
-      <div className="px-4 py-6">
-        <div className="text-center py-12">Loading siege details...</div>
-      </div>
+      <div className="mw-page"><div className="mw-card p-10 text-center text-mortal-muted">Loading siege details...</div></div>
     )
   }
 
   if (error || !siege) {
     return (
-      <div className="px-4 py-6">
+      <div className="mw-page">
         <div className="bg-red-900 bg-opacity-50 border border-red-600 rounded-lg p-4">
           <div className="text-red-400">Error: {error || 'Siege not found'}</div>
           <Link to="/warfronts" className="text-mortal-gold hover:underline mt-2 block">
@@ -105,7 +103,7 @@ export default function SiegeDetail() {
   const endDate = new Date(siege.end_time * 1000)
 
   return (
-    <div className="px-4 py-6">
+    <div className="mw-page">
       <Link to="/warfronts" className="text-mortal-gold hover:underline mb-4 inline-block">
         ← Back to Warfronts
       </Link>
@@ -142,7 +140,7 @@ export default function SiegeDetail() {
 
         {/* Guilds */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-          <div className="bg-mortal-darker rounded-lg p-4 border border-red-500">
+          <div className="rounded-lg bg-red-500/[0.07] border border-red-500/30 p-4">
             <div className="flex items-center gap-3 mb-3">
               <div className="w-4 h-4 bg-red-500 rounded-full"></div>
               <h3 className="text-lg font-semibold text-red-400">Attacker</h3>
@@ -153,7 +151,7 @@ export default function SiegeDetail() {
             </div>
           </div>
 
-          <div className="bg-mortal-darker rounded-lg p-4 border border-blue-500">
+          <div className="rounded-lg bg-blue-500/[0.07] border border-blue-500/30 p-4">
             <div className="flex items-center gap-3 mb-3">
               <div className="w-4 h-4 bg-blue-500 rounded-full"></div>
               <h3 className="text-lg font-semibold text-blue-400">Defender</h3>
@@ -166,7 +164,7 @@ export default function SiegeDetail() {
         </div>
 
         {/* Details */}
-        <div className="bg-mortal-darker rounded-lg p-4 mb-6">
+        <div className="rounded-lg bg-black/40 border border-white/5 p-4 mb-5">
           <h3 className="font-semibold mb-3">Siege Details</h3>
           <div className="grid grid-cols-2 gap-4 text-sm">
             <div>

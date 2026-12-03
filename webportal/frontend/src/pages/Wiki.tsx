@@ -94,7 +94,7 @@ export default function Wiki() {
 
   if (loading && !selectedPage) {
     return (
-      <div className="px-4 py-6">
+      <div className="mw-page">
         <div className="text-center py-12">Loading wiki...</div>
       </div>
     )
@@ -102,22 +102,22 @@ export default function Wiki() {
 
   if (slug && selectedPage) {
     return (
-      <div className="px-4 py-6 max-w-4xl mx-auto">
-        <Link to="/wiki" className="text-blue-400 hover:text-blue-300 mb-4 inline-block">
+      <div className="mw-page !max-w-4xl">
+        <Link to="/wiki" className="text-mortal-gold hover:underline mb-4 inline-block text-sm font-semibold">
           ← Back to Wiki
         </Link>
-        <article className="bg-mortal-dark rounded-lg border border-mortal-accent p-6">
+        <article className="mw-card p-6">
           <header className="mb-6">
-            <h1 className="text-4xl font-bold mb-2">{selectedPage.title}</h1>
+            <h1 className="font-display text-3xl sm:text-4xl font-bold text-white mb-2">{selectedPage.title}</h1>
             {selectedPage.summary && (
               <p className="text-gray-400 text-lg">{selectedPage.summary}</p>
             )}
             <div className="flex items-center gap-4 mt-4 text-sm text-gray-500">
-              <span className="bg-mortal-accent px-2 py-1 rounded">{selectedPage.category}</span>
+              <span className="mw-chip text-mortal-gold border-mortal-gold/30 bg-mortal-gold/10">{selectedPage.category}</span>
               {selectedPage.tags && selectedPage.tags.length > 0 && (
                 <div className="flex gap-2">
                   {selectedPage.tags.map((tag, i) => (
-                    <span key={i} className="bg-gray-700 px-2 py-1 rounded">
+                    <span key={i} className="mw-chip text-gray-300 border-white/10 bg-white/5">
                       {tag}
                     </span>
                   ))}
@@ -136,23 +136,23 @@ export default function Wiki() {
   }
 
   return (
-    <div className="px-4 py-6">
-      <div className="max-w-6xl mx-auto">
-        <h1 className="text-3xl font-bold mb-6">Mortal Warcraft Wiki</h1>
+    <div className="mw-page">
+      <div className="max-w-6xl mx-auto w-full">
+        <div className="mw-eyebrow">Codex</div><h1 className="mw-h1 font-display mb-1">Mortal Codex</h1><p className="mw-sub mb-5">Mechanics, lore, builds and war doctrine.</p>
 
         {/* Search and Filters */}
-        <div className="bg-mortal-dark rounded-lg border border-mortal-accent p-4 mb-6">
+        <div className="mw-card p-4 mb-5">
           <form onSubmit={handleSearch} className="flex gap-4 mb-4">
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search wiki..."
-              className="flex-1 bg-mortal-darker border border-mortal-accent rounded px-4 py-2 text-white"
+              className="mw-input flex-1"
             />
             <button
               type="submit"
-              className="bg-blue-600 hover:bg-blue-700 px-6 py-2 rounded font-semibold"
+              className="mw-btn-gold"
             >
               Search
             </button>
@@ -165,8 +165,8 @@ export default function Wiki() {
               }}
               className={`px-3 py-1 rounded ${
                 selectedCategory === ''
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-mortal-darker text-gray-300'
+                  ? 'bg-mortal-gold/15 text-mortal-gold border border-mortal-gold/30'
+                  : 'bg-white/[0.04] text-gray-300 border border-white/10'
               }`}
             >
               All
@@ -180,8 +180,8 @@ export default function Wiki() {
                 }}
                 className={`px-3 py-1 rounded capitalize ${
                   selectedCategory === cat
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-mortal-darker text-gray-300'
+                    ? 'bg-mortal-gold/15 text-mortal-gold border border-mortal-gold/30'
+                    : 'bg-white/[0.04] text-gray-300 border border-white/10'
                 }`}
               >
                 {cat}
@@ -201,14 +201,14 @@ export default function Wiki() {
               <Link
                 key={page.id}
                 to={`/wiki/${page.slug}`}
-                className="bg-mortal-dark rounded-lg border border-mortal-accent p-4 hover:border-blue-500 transition-colors"
+                className="mw-card mw-card-hover p-4"
               >
                 <h3 className="text-xl font-semibold mb-2">{page.title}</h3>
                 {page.summary && (
                   <p className="text-gray-400 text-sm mb-3 line-clamp-2">{page.summary}</p>
                 )}
                 <div className="flex items-center gap-2 text-xs text-gray-500">
-                  <span className="bg-mortal-accent px-2 py-0.5 rounded">{page.category}</span>
+                  <span className="mw-chip text-mortal-gold border-mortal-gold/30 bg-mortal-gold/10 !text-[10px]">{page.category}</span>
                   <span>{new Date(page.updated_at).toLocaleDateString()}</span>
                 </div>
               </Link>
